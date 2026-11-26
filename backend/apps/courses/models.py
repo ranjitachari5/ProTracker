@@ -6,7 +6,7 @@ from django.utils import timezone
 validators=[MinLengthValidator(6)]
 
 min_max_for_progress=[MinValueValidator(0),MaxValueValidator(100)]
-choices=[("Youtube", "Youtube"), ("Udemy", "Udemy"),("Coursera","Coursera"),]
+choices=[("Youtube", "Youtube"), ("Udemy", "Udemy"),("Coursera","Coursera"),("Others","Others")]
 progress_choice=[("not_started","Not Started"),("in_progress","In Progress"),("completed","Completed"),]
 class Course(models.Model):
     user=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.CASCADE)
@@ -44,6 +44,26 @@ class Course(models.Model):
             self.completed_at = None
 
         super().save(*args, **kwargs)
+
+
+class Lesson(models.Model):
+    course = models.ForeignKey(
+        Course,
+        on_delete=models.CASCADE,
+        related_name="lessons",
+    )
+    title = models.CharField(max_length=200)
+    video_id = models.CharField(max_length=32, blank=True)
+    duration_seconds = models.PositiveIntegerField(default=0)
+    order = models.PositiveIntegerField(default=0)
+    is_completed = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return f"{self.course.title} - {self.title}"
 
 
 

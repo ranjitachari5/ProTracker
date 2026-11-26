@@ -1,15 +1,23 @@
-
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from './context/useAuth'
+import AppLayout from './layouts/AppLayout'
 import Login from './pages/Login'
+import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
+import Courses from './pages/Courses'
+import CourseDetail from './pages/CourseDetail'
+import Progress from './pages/Progress'
+import LearningSessions from './pages/LearningSessions'
+import Goals from './pages/Goals'
+import Account from './pages/Account'
+import NotFound from './pages/NotFound'
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white">
+      <div className="flex min-h-screen items-center justify-center bg-white text-sm text-neutral-500 dark:bg-black">
         Loading ProTracker...
       </div>
     )
@@ -18,7 +26,19 @@ function ProtectedRoute({ children }) {
   return user ? children : <Navigate to="/login" replace />
 }
 
+function GuestRoute({ children }) {
+  const { user, loading } = useAuth()
 
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white text-sm text-neutral-500 dark:bg-black">
+        Loading ProTracker...
+      </div>
+    )
+  }
+
+  return user ? <Navigate to="/dashboard" replace /> : children
+}
 
 function App() {
   return (
@@ -26,18 +46,41 @@ function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
-        <Route path="/login" element={<Login />} />
-
         <Route
-          path="/dashboard"
+          path="/login"
           element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
+            <GuestRoute>
+              <Login />
+            </GuestRoute>
           }
         />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route
+          path="/register"
+          element={
+            <GuestRoute>
+              <Register />
+            </GuestRoute>
+          }
+        />
+
+        <Route
+          element={
+            <ProtectedRoute>
+              <AppLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/courses" element={<Courses />} />
+          <Route path="/courses/:id" element={<CourseDetail />} />
+          <Route path="/progress" element={<Progress />} />
+          <Route path="/sessions" element={<LearningSessions />} />
+          <Route path="/goals" element={<Goals />} />
+          <Route path="/account" element={<Account />} />
+        </Route>
+
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   )

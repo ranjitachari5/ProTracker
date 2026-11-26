@@ -268,3 +268,9 @@ REST_FRAMEWORK = {
     ),
     "PAGE_SIZE": 5,
 }
+
+# --------------------------------------------------
+# Integrations
+# --------------------------------------------------
+
+YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "").strip()
