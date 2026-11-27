@@ -36,7 +36,7 @@ function AppLayout() {
           <div className="flex items-center gap-6">
             <NavLink
               to="/dashboard"
-              className="rounded-md px-1 text-2xl font-semibold tracking-tight text-black focus:outline-none focus:ring-2 focus:ring-black dark:text-white dark:focus:ring-white"
+              className="rounded-md py-2 text-3xl font-semibold tracking-tight text-black focus:outline-none  dark:text-white dark:focus:ring-white"
             >
               ProTracker
             </NavLink>
@@ -60,7 +60,7 @@ function AppLayout() {
             <button
               type="button"
               onClick={handleLogout}
-              className="rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-sm font-medium text-black transition-colors hover:border-black focus:outline-none focus:ring-2 focus:ring-black dark:border-neutral-800 dark:bg-black dark:text-white dark:hover:border-white dark:focus:ring-white"
+              className="rounded-md border border-neutral-200 bg-red-500 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:border-black focus:outline-none focus:ring-2 focus:ring-black dark:border-neutral-800 dark:bg-red-500 dark:text-white dark:hover:border-white dark:focus:ring-white"
             >
               Logout
             </button>
