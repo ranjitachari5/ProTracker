@@ -5,3 +5,6 @@ dist
 *.log
 .env
 .env.*
+# Google OAuth credentials
+client_secret*.json
+backend/.env

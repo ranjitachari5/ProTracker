@@ -1,13 +1,23 @@
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
-from rest_framework_simplejwt.tokens import RefreshToken
 
-from .serializers import RegisterSerializer, UserSerializer
+from .google_auth import (
+    GoogleAuthError,
+    authenticate_or_create_google_user,
+    verify_google_id_token,
+)
+from .serializers import (
+    GoogleAuthSerializer,
+    RegisterSerializer,
+    UserSerializer,
+)
 
 
 class RegisterView(generics.CreateAPIView):
@@ -42,3 +52,33 @@ class CurrentUserView(generics.RetrieveAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+class GoogleLoginView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = GoogleAuthSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            idinfo = verify_google_id_token(
+                serializer.validated_data["credential"]
+            )
+            user, created = authenticate_or_create_google_user(idinfo)
+        except GoogleAuthError as exc:
+            return Response(
+                {"detail": str(exc)},
+                status=exc.status_code,
+            )
+
+        refresh = RefreshToken.for_user(user)
+        return Response(
+            {
+                "user": UserSerializer(user).data,
+                "refresh": str(refresh),
+                "access": str(refresh.access_token),
+                "created": created,
+            },
+            status=status.HTTP_200_OK,
+        )

@@ -4,6 +4,7 @@ import { useAuth } from '../context/useAuth'
 import { parseApiError } from '../services/errorUtils'
 import { ErrorAlert, FieldError } from '../components/Alert'
 import ThemeToggle from '../components/ThemeToggle'
+import GoogleLoginButton from '../components/auth/GoogleLoginButton'
 
 const animations = `
   @keyframes ghost-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
@@ -239,6 +240,20 @@ function Login() {
               {submitting ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
+
+          <div className="my-5 flex items-center gap-3" aria-hidden="true">
+            <div className="h-px flex-1 bg-neutral-200 dark:bg-neutral-800" />
+            <span className="text-xs font-medium uppercase tracking-wider text-neutral-500">
+              OR
+            </span>
+            <div className="h-px flex-1 bg-neutral-200 dark:bg-neutral-800" />
+          </div>
+
+          <GoogleLoginButton
+            disabled={submitting}
+            onSuccess={() => navigate('/dashboard')}
+            onError={(message) => setError(message)}
+          />
 
           <p className="mt-6 text-center text-sm text-neutral-500">
             Don&apos;t have an account?{' '}

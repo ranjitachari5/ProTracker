@@ -33,3 +33,7 @@ Thumbs.db
 
 # Docker
 *.pid
+
+# Google OAuth credentials
+client_secret*.json
+backend/.env

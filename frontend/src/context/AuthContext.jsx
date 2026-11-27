@@ -6,6 +6,7 @@ import {
   registerUser,
   getCurrentUser,
 } from '../services/authService'
+import { loginWithGoogle } from '../services/googleAuth'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -53,7 +54,7 @@ export function AuthProvider({ children }) {
       })
   }, [])
 
-  // Login
+  // Login with username and password
   const login = async (credentials) => {
     const tokens = await loginUser(credentials)
 
@@ -65,6 +66,18 @@ export function AuthProvider({ children }) {
     setUser(userData)
 
     return userData
+  }
+
+  // Login with Google Identity Services ID token
+  const googleLogin = async (credential) => {
+    const data = await loginWithGoogle(credential)
+
+    sessionStorage.setItem('access', data.access)
+    sessionStorage.setItem('refresh', data.refresh)
+    api.defaults.headers.common.Authorization = `Bearer ${data.access}`
+
+    setUser(data.user)
+    return data.user
   }
 
   // Register
@@ -80,7 +93,9 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, login, googleLogin, register, logout }}
+    >
       {children}
     </AuthContext.Provider>
   )
