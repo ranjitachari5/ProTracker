@@ -37,3 +37,4 @@ Thumbs.db
 # Google OAuth credentials
 client_secret*.json
 backend/.env
+.neon
