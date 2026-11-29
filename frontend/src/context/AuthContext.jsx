@@ -2,6 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 import AuthContext from './authContext'
 import api from '../services/api'
 import {
+  clearTokens,
+  getAccessToken,
+  setTokens,
+} from '../services/tokenStorage'
+import {
   loginUser,
   registerUser,
   getCurrentUser,
@@ -12,12 +17,11 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
 
   const [loading, setLoading] = useState(
-    () => Boolean(sessionStorage.getItem('access'))
+    () => Boolean(getAccessToken())
   )
 
   const logout = useCallback(() => {
-    sessionStorage.removeItem('access')
-    sessionStorage.removeItem('refresh')
+    clearTokens()
     delete api.defaults.headers.common.Authorization
     setUser(null)
   }, [])
@@ -33,7 +37,7 @@ export function AuthProvider({ children }) {
 
   // Restore an existing session
   useEffect(() => {
-    const accessToken = sessionStorage.getItem('access')
+    const accessToken = getAccessToken()
 
     if (!accessToken) return
 
@@ -44,8 +48,7 @@ export function AuthProvider({ children }) {
         setUser(userData)
       })
       .catch(() => {
-        sessionStorage.removeItem('access')
-        sessionStorage.removeItem('refresh')
+        clearTokens()
         delete api.defaults.headers.common.Authorization
         setUser(null)
       })
@@ -55,11 +58,10 @@ export function AuthProvider({ children }) {
   }, [])
 
   // Login with username and password
-  const login = async (credentials) => {
+  const login = async (credentials, rememberMe = false) => {
     const tokens = await loginUser(credentials)
 
-    sessionStorage.setItem('access', tokens.access)
-    sessionStorage.setItem('refresh', tokens.refresh)
+    setTokens(tokens.access, tokens.refresh, rememberMe)
     api.defaults.headers.common.Authorization = `Bearer ${tokens.access}`
 
     const userData = await getCurrentUser()
@@ -69,11 +71,10 @@ export function AuthProvider({ children }) {
   }
 
   // Login with Google Identity Services ID token
-  const googleLogin = async (credential) => {
+  const googleLogin = async (credential, rememberMe = false) => {
     const data = await loginWithGoogle(credential)
 
-    sessionStorage.setItem('access', data.access)
-    sessionStorage.setItem('refresh', data.refresh)
+    setTokens(data.access, data.refresh, rememberMe)
     api.defaults.headers.common.Authorization = `Bearer ${data.access}`
 
     setUser(data.user)
@@ -81,11 +82,10 @@ export function AuthProvider({ children }) {
   }
 
   // Register
-  const register = async (formData) => {
+  const register = async (formData, rememberMe = false) => {
     const data = await registerUser(formData)
 
-    sessionStorage.setItem('access', data.access)
-    sessionStorage.setItem('refresh', data.refresh)
+    setTokens(data.access, data.refresh, rememberMe)
     api.defaults.headers.common.Authorization = `Bearer ${data.access}`
 
     setUser(data.user)

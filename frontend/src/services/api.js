@@ -1,4 +1,10 @@
 import axios from 'axios'
+import {
+  clearTokens,
+  getAccessToken,
+  getRefreshToken,
+  updateAccessToken,
+} from './tokenStorage'
 
 const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api'
 
@@ -24,7 +30,7 @@ const processQueue = (error, token = null) => {
 }
 
 api.interceptors.request.use((config) => {
-  const token = sessionStorage.getItem('access')
+  const token = getAccessToken()
   if (token && !config.headers.Authorization) {
     config.headers.Authorization = `Bearer ${token}`
   }
@@ -41,14 +47,14 @@ api.interceptors.response.use(
     const isAuthEndpoint =
       requestUrl.includes('/auth/login/') ||
       requestUrl.includes('/auth/register/') ||
-      requestUrl.includes('/auth/refresh/')
+      requestUrl.includes('/auth/refresh/') ||
+      requestUrl.includes('/auth/google/')
 
     if (status === 401 && originalRequest && !originalRequest._retry && !isAuthEndpoint) {
-      const refreshToken = sessionStorage.getItem('refresh')
+      const refreshToken = getRefreshToken()
 
       if (!refreshToken) {
-        sessionStorage.removeItem('access')
-        sessionStorage.removeItem('refresh')
+        clearTokens()
         delete api.defaults.headers.common.Authorization
         window.dispatchEvent(new CustomEvent('auth:logout'))
         return Promise.reject(error)
@@ -71,7 +77,7 @@ api.interceptors.response.use(
           refresh: refreshToken,
         })
 
-        sessionStorage.setItem('access', data.access)
+        updateAccessToken(data.access)
         api.defaults.headers.common.Authorization = `Bearer ${data.access}`
         processQueue(null, data.access)
 
@@ -79,8 +85,7 @@ api.interceptors.response.use(
         return api(originalRequest)
       } catch (refreshError) {
         processQueue(refreshError, null)
-        sessionStorage.removeItem('access')
-        sessionStorage.removeItem('refresh')
+        clearTokens()
         delete api.defaults.headers.common.Authorization
         window.dispatchEvent(new CustomEvent('auth:logout'))
         return Promise.reject(refreshError)

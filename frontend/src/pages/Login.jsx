@@ -119,6 +119,7 @@ function Login() {
   const [submitting, setSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [passwordFocused, setPasswordFocused] = useState(false)
+  const [rememberMe, setRememberMe] = useState(false)
 
   const ghostMode = !passwordFocused ? 'watching' : showPassword ? 'peeking' : 'hiding'
 
@@ -134,7 +135,7 @@ function Login() {
 
     setSubmitting(true)
     try {
-      await login({ username: username.trim(), password })
+      await login({ username: username.trim(), password }, rememberMe)
       navigate('/dashboard')
     } catch (err) {
       const parsed = parseApiError(err, 'Login failed. Check your credentials.')
@@ -246,6 +247,17 @@ function Login() {
                 <FieldError message={fieldErrors.password} />
               </div>
 
+              <label className="flex cursor-pointer items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
+                <input
+                  id="remember-me"
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(event) => setRememberMe(event.target.checked)}
+                  className="h-4 w-4 rounded border-neutral-300 accent-neutral-900 focus:ring-2 focus:ring-neutral-900 dark:border-neutral-700 dark:accent-neutral-100 dark:focus:ring-neutral-100"
+                />
+                <span>Remember me</span>
+              </label>
+
               <ErrorAlert message={error} />
 
               <Button type="submit" size="lg" className="w-full" disabled={submitting}>
@@ -263,6 +275,7 @@ function Login() {
 
             <GoogleLoginButton
               disabled={submitting}
+              rememberMe={rememberMe}
               onSuccess={() => navigate('/dashboard')}
               onError={(message) => setError(message)}
             />

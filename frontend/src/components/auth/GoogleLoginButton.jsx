@@ -67,6 +67,7 @@ function GoogleGLogo() {
 
 function GoogleLoginButton({
   disabled = false,
+  rememberMe = false,
   text = 'continue_with',
   onSuccess,
   onError,
@@ -76,6 +77,7 @@ function GoogleLoginButton({
 
   const buttonContainerRef = useRef(null)
   const inFlightRef = useRef(false)
+  const rememberMeRef = useRef(rememberMe)
   const onSuccessRef = useRef(onSuccess)
   const onErrorRef = useRef(onError)
 
@@ -85,9 +87,10 @@ function GoogleLoginButton({
   const clientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim()
 
   useEffect(() => {
+    rememberMeRef.current = rememberMe
     onSuccessRef.current = onSuccess
     onErrorRef.current = onError
-  }, [onSuccess, onError])
+  }, [rememberMe, onSuccess, onError])
 
   useEffect(() => {
     if (!clientId) return
@@ -109,7 +112,7 @@ function GoogleLoginButton({
             onErrorRef.current?.('')
 
             try {
-              await googleLogin(response.credential)
+              await googleLogin(response.credential, rememberMeRef.current)
               onSuccessRef.current?.()
             } catch (err) {
               const parsed = parseApiError(
