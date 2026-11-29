@@ -72,8 +72,11 @@ function GoogleLoginButton({
   onSuccess,
   onError,
 }) {
-  const { googleLogin } = useAuth()
+  const { googleLogin, googleDesktopLogin } = useAuth()
   const { theme } = useTheme()
+  const isDesktop = Boolean(
+    typeof window !== 'undefined' && window.protrackerDesktop?.isDesktop
+  )
 
   const buttonContainerRef = useRef(null)
   const inFlightRef = useRef(false)
@@ -93,7 +96,7 @@ function GoogleLoginButton({
   }, [rememberMe, onSuccess, onError])
 
   useEffect(() => {
-    if (!clientId) return
+    if (isDesktop || !clientId) return
 
     let active = true
 
@@ -153,7 +156,28 @@ function GoogleLoginButton({
     return () => {
       active = false
     }
-  }, [clientId, googleLogin, text, theme])
+  }, [isDesktop, clientId, googleLogin, text, theme])
+
+  const handleDesktopClick = async () => {
+    if (inFlightRef.current) return
+    inFlightRef.current = true
+    setSubmitting(true)
+    onErrorRef.current?.('')
+
+    try {
+      await googleDesktopLogin()
+      onSuccessRef.current?.()
+    } catch (err) {
+      const parsed = parseApiError(
+        err,
+        'Google Sign-In failed. Please try again.'
+      )
+      onErrorRef.current?.(parsed.message)
+    } finally {
+      inFlightRef.current = false
+      setSubmitting(false)
+    }
+  }
 
   const handleFallbackClick = () => {
     if (!clientId) {
@@ -161,6 +185,34 @@ function GoogleLoginButton({
       return
     }
     onError?.('Google Sign-In could not be loaded. Please check your connection and try again.')
+  }
+
+  if (isDesktop) {
+    return (
+      <div className="relative w-full">
+        <button
+          type="button"
+          disabled={disabled || submitting}
+          onClick={handleDesktopClick}
+          className="flex w-full items-center justify-center gap-3 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 px-4 py-2.5 text-sm font-medium text-neutral-900 dark:text-neutral-100 transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-900 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-neutral-100"
+        >
+          <GoogleGLogo />
+          <span>
+            {submitting
+              ? 'Signing in in browser...'
+              : text === 'signup_with'
+                ? 'Sign up with Google'
+                : 'Continue with Google'}
+          </span>
+        </button>
+
+        {submitting && (
+          <p className="mt-2 text-center text-xs text-neutral-500">
+            Complete Google sign-in in your browser...
+          </p>
+        )}
+      </div>
+    )
   }
 
   return (

@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter,HashRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from './context/useAuth'
 import AppLayout from './layouts/AppLayout'
 import Login from './pages/Login'
@@ -41,8 +41,9 @@ function GuestRoute({ children }) {
 }
 
 function App() {
+  const Router =window.location.protocol === 'file:'? HashRouter: BrowserRouter
   return (
-    <BrowserRouter>
+    <Router>
       <Routes>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
@@ -82,7 +83,7 @@ function App() {
 
         <Route path="*" element={<NotFound />} />
       </Routes>
-    </BrowserRouter>
+    </Router>
   )
 }
 

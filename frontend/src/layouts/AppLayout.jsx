@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import ThemeToggle from '../components/ThemeToggle'
+import SyncStatus from '../components/SyncStatus'
 
 const navItems = [
   { to: '/dashboard', label: 'Overview' },
@@ -60,7 +61,7 @@ function AppLayout() {
             <button
               type="button"
               onClick={handleLogout}
-              className="rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:bg-neutral-900 dark:focus:ring-neutral-100"
+              className="rounded-md border border-neutral-200 bg-red-300 px-3 py-1.5 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-50 focus:outline-none focus:ring-1 focus:ring-neutral-900 dark:border-neutral-800  dark:text-neutral-100 dark:hover:bg-neutral-900 dark:focus:ring-neutral-100"
             >
               Logout
             </button>
@@ -111,6 +112,8 @@ function AppLayout() {
           </div>
         )}
       </header>
+
+      <SyncStatus />
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         <Outlet />

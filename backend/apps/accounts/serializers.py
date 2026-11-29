@@ -38,3 +38,10 @@ class UserSerializer(serializers.ModelSerializer):
 
 class GoogleAuthSerializer(serializers.Serializer):
     credential = serializers.CharField(write_only=True, allow_blank=False)
+
+
+class GoogleDesktopAuthSerializer(serializers.Serializer):
+    code = serializers.CharField(write_only=True, allow_blank=False)
+    code_verifier = serializers.CharField(write_only=True, allow_blank=False)
+    redirect_uri = serializers.CharField(write_only=True, allow_blank=False)
+    nonce = serializers.CharField(write_only=True, allow_blank=False)

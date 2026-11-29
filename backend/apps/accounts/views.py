@@ -11,10 +11,12 @@ from rest_framework_simplejwt.views import (
 from .google_auth import (
     GoogleAuthError,
     authenticate_or_create_google_user,
+    exchange_desktop_google_code,
     verify_google_id_token,
 )
 from .serializers import (
     GoogleAuthSerializer,
+    GoogleDesktopAuthSerializer,
     RegisterSerializer,
     UserSerializer,
 )
@@ -64,6 +66,39 @@ class GoogleLoginView(APIView):
         try:
             idinfo = verify_google_id_token(
                 serializer.validated_data["credential"]
+            )
+            user, created = authenticate_or_create_google_user(idinfo)
+        except GoogleAuthError as exc:
+            return Response(
+                {"detail": str(exc)},
+                status=exc.status_code,
+            )
+
+        refresh = RefreshToken.for_user(user)
+        return Response(
+            {
+                "user": UserSerializer(user).data,
+                "refresh": str(refresh),
+                "access": str(refresh.access_token),
+                "created": created,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class GoogleDesktopLoginView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = GoogleDesktopAuthSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            idinfo = exchange_desktop_google_code(
+                code=serializer.validated_data["code"],
+                code_verifier=serializer.validated_data["code_verifier"],
+                redirect_uri=serializer.validated_data["redirect_uri"],
+                nonce=serializer.validated_data["nonce"],
             )
             user, created = authenticate_or_create_google_user(idinfo)
         except GoogleAuthError as exc:

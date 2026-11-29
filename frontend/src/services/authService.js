@@ -1,5 +1,6 @@
-
 import api from './api'
+
+const isDesktop = () => Boolean(window.protrackerDesktop?.isDesktop)
 
 // Login with username and password
 export const loginUser = async (credentials) => {
@@ -15,6 +16,13 @@ export const registerUser = async (userData) => {
 
 // Get currently authenticated user
 export const getCurrentUser = async () => {
+  if (isDesktop()) {
+    const result = await window.protrackerDesktop.auth.validateSession()
+    if (result?.user) {
+      return result.user
+    }
+    throw new Error('Not authenticated.')
+  }
   const response = await api.get('/auth/me/')
   return response.data
 }

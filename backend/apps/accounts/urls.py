@@ -5,6 +5,7 @@ from .views import (
     RefreshView,
     CurrentUserView,
     GoogleLoginView,
+    GoogleDesktopLoginView,
 )
 
 urlpatterns = [
@@ -13,4 +14,9 @@ urlpatterns = [
     path("refresh/", RefreshView.as_view(), name="token_refresh"),
     path("me/", CurrentUserView.as_view(), name="current_user"),
     path("google/", GoogleLoginView.as_view(), name="google_login"),
+    path(
+        "google/desktop/",
+        GoogleDesktopLoginView.as_view(),
+        name="google_desktop_login",
+    ),
 ]

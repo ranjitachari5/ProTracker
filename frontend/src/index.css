@@ -35,3 +35,19 @@ body {
     scroll-behavior: auto !important;
   }
 }
+/* Electron desktop title bar */
+html.electron-app #root {
+  padding-top: 32px;
+}
+
+html.electron-app body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 148px;
+  height: 32px;
+  z-index: 9999;
+  background: transparent;
+  -webkit-app-region: drag;
+}
