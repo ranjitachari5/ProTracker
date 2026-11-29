@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   getLearningSessions,
   createLearningSession,
@@ -8,6 +9,11 @@ import {
 import { getAllCourses } from '../services/courseService'
 import { parseApiError } from '../services/errorUtils'
 import { ErrorAlert, FieldError } from '../components/Alert'
+import { Card, CardContent, CardHeader } from '../components/ui/Card'
+import Badge from '../components/ui/Badge'
+import Button from '../components/ui/Button'
+import EmptyState from '../components/ui/EmptyState'
+import PageHeader from '../components/ui/PageHeader'
 import Pagination from '../components/Pagination'
 
 const todayISO = () => new Date().toISOString().slice(0, 10)
@@ -20,6 +26,8 @@ const emptyForm = {
 }
 
 function LearningSessions() {
+  const [searchParams, setSearchParams] = useSearchParams()
+
   const [sessions, setSessions] = useState([])
   const [courses, setCourses] = useState([])
   const [page, setPage] = useState(1)
@@ -30,7 +38,7 @@ function LearningSessions() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  const [showForm, setShowForm] = useState(false)
+  const [showForm, setShowForm] = useState(() => searchParams.get('new') === '1')
   const [editingId, setEditingId] = useState(null)
   const [form, setForm] = useState(emptyForm)
   const [formError, setFormError] = useState('')
@@ -41,7 +49,7 @@ function LearningSessions() {
   useEffect(() => {
     getAllCourses()
       .then(setCourses)
-      .catch(() => {})
+      .catch(() => { })
   }, [])
 
   const fetchSessions = useCallback(async () => {
@@ -111,6 +119,10 @@ function LearningSessions() {
     setEditingId(null)
     setFormError('')
     setFieldErrors({})
+    if (searchParams.get('new')) {
+      searchParams.delete('new')
+      setSearchParams(searchParams, { replace: true })
+    }
   }
 
   const handleSubmit = async (event) => {
@@ -176,208 +188,206 @@ function LearningSessions() {
   }
 
   const inputClass =
-    'w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-3 py-2 text-sm text-neutral-800 dark:text-neutral-200 placeholder-neutral-500 transition-colors focus:border-neutral-600 dark:focus:border-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-600 dark:focus:ring-neutral-400'
+    'w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 px-3 py-2 text-sm text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 transition-colors focus:border-neutral-900 dark:focus:border-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 dark:focus:ring-neutral-100/20'
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 pb-5">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-neutral-800 dark:text-neutral-200">Learning Sessions</h1>
-          <p className="mt-1 text-sm text-neutral-500">
-            Log study time toward your courses and daily learning goals.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={showForm ? closeForm : openCreate}
-          className="rounded-md bg-neutral-800 dark:bg-neutral-200 px-4 py-2 text-sm font-semibold text-neutral-100 dark:text-neutral-900 transition-colors hover:bg-neutral-700 dark:hover:bg-neutral-300 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-black"
-        >
-          {showForm ? 'Cancel' : 'Log Session'}
-        </button>
-      </div>
+      <PageHeader
+        title="Learning Sessions"
+        description="Log study time toward your courses and daily learning goals."
+        actions={
+          <Button
+            variant={showForm ? 'secondary' : 'primary'}
+            onClick={showForm ? closeForm : openCreate}
+          >
+            {showForm ? 'Cancel' : 'Log Session'}
+          </Button>
+        }
+      />
 
       {showForm && (
-        <section className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black p-6">
-          <h2 className="text-lg font-semibold text-neutral-800 dark:text-neutral-200">
-            {editingId ? 'Edit Learning Session' : 'New Learning Session'}
-          </h2>
+        <Card>
+          <CardHeader title={editingId ? 'Edit Learning Session' : 'New Learning Session'} />
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div>
+                  <label htmlFor="session-course" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                    Course (optional)
+                  </label>
+                  <select
+                    id="session-course"
+                    value={form.course}
+                    onChange={(e) => setForm({ ...form, course: e.target.value })}
+                    className={inputClass}
+                  >
+                    <option value="">General / No course</option>
+                    {courses.map((course) => (
+                      <option key={course.id} value={course.id}>
+                        {course.title}
+                      </option>
+                    ))}
+                  </select>
+                  <FieldError message={fieldErrors.course} />
+                </div>
 
-          <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div>
-                <label htmlFor="session-course" className="mb-1.5 block text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                  Course (optional)
-                </label>
-                <select
-                  id="session-course"
-                  value={form.course}
-                  onChange={(e) => setForm({ ...form, course: e.target.value })}
-                  className={inputClass}
-                >
-                  <option value="" className="bg-white dark:bg-black text-neutral-800 dark:text-neutral-200">General / No course</option>
-                  {courses.map((course) => (
-                    <option key={course.id} value={course.id} className="bg-white dark:bg-black text-neutral-800 dark:text-neutral-200">
-                      {course.title}
-                    </option>
-                  ))}
-                </select>
-                <FieldError message={fieldErrors.course} />
+                <div>
+                  <label htmlFor="session-duration" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                    Duration (minutes)
+                  </label>
+                  <input
+                    id="session-duration"
+                    type="number"
+                    min={1}
+                    value={form.duration_minutes}
+                    onChange={(e) => setForm({ ...form, duration_minutes: e.target.value })}
+                    required
+                    className={inputClass}
+                  />
+                  <FieldError message={fieldErrors.duration_minutes} />
+                </div>
+
+                <div>
+                  <label htmlFor="session-date" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                    Date
+                  </label>
+                  <input
+                    id="session-date"
+                    type="date"
+                    value={form.learning_date}
+                    onChange={(e) => setForm({ ...form, learning_date: e.target.value })}
+                    required
+                    className={inputClass}
+                  />
+                  <FieldError message={fieldErrors.learning_date} />
+                </div>
               </div>
 
               <div>
-                <label htmlFor="session-duration" className="mb-1.5 block text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                  Duration (minutes)
+                <label htmlFor="session-notes" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                  Notes (optional)
                 </label>
-                <input
-                  id="session-duration"
-                  type="number"
-                  min={1}
-                  value={form.duration_minutes}
-                  onChange={(e) => setForm({ ...form, duration_minutes: e.target.value })}
-                  required
+                <textarea
+                  id="session-notes"
+                  rows={2}
+                  value={form.notes}
+                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                  placeholder="What did you cover in this session?"
                   className={inputClass}
                 />
-                <FieldError message={fieldErrors.duration_minutes} />
+                <FieldError message={fieldErrors.notes} />
               </div>
 
-              <div>
-                <label htmlFor="session-date" className="mb-1.5 block text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                  Date
-                </label>
-                <input
-                  id="session-date"
-                  type="date"
-                  value={form.learning_date}
-                  onChange={(e) => setForm({ ...form, learning_date: e.target.value })}
-                  required
-                  className={inputClass}
-                />
-                <FieldError message={fieldErrors.learning_date} />
+              <ErrorAlert message={formError} />
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <Button type="submit" disabled={submitting}>
+                  {submitting ? 'Saving...' : editingId ? 'Save Changes' : 'Save Session'}
+                </Button>
+                <Button variant="secondary" onClick={closeForm}>
+                  Cancel
+                </Button>
               </div>
-            </div>
-
-            <div>
-              <label htmlFor="session-notes" className="mb-1.5 block text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                Notes (optional)
-              </label>
-              <textarea
-                id="session-notes"
-                rows={2}
-                value={form.notes}
-                onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                placeholder="What did you cover in this session?"
-                className={inputClass}
-              />
-              <FieldError message={fieldErrors.notes} />
-            </div>
-
-            <ErrorAlert message={formError} />
-
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="submit"
-                disabled={submitting}
-                className="rounded-md bg-neutral-800 dark:bg-neutral-200 px-4 py-2 text-sm font-semibold text-neutral-100 dark:text-neutral-900 hover:bg-neutral-700 dark:hover:bg-neutral-300 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
-              >
-                {submitting ? 'Saving...' : editingId ? 'Save Changes' : 'Save Session'}
-              </button>
-              <button
-                type="button"
-                onClick={closeForm}
-                className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-4 py-2 text-sm font-medium text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-600 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
-        </section>
+            </form>
+          </CardContent>
+        </Card>
       )}
 
       <ErrorAlert message={error} />
 
       {loading ? (
-        <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black p-6 text-sm text-neutral-500">
-          Loading learning sessions...
-        </div>
+        <Card>
+          <CardContent className="text-sm text-neutral-500">
+            Loading learning sessions...
+          </CardContent>
+        </Card>
       ) : sessions.length === 0 ? (
-        <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black p-8 text-center text-sm text-neutral-500">
-          No learning sessions logged yet.
-        </div>
+        <EmptyState
+          title="No learning sessions logged"
+          description="Log your first study session to start tracking study time."
+          action={<Button onClick={openCreate}>Log Session</Button>}
+        />
       ) : (
-        <div className="space-y-4">
-          {sessions.map((session) => (
-            <article
-              key={session.id}
-              className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black p-5"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-base font-semibold text-neutral-800 dark:text-neutral-200">
-                      {session.duration_minutes} min
-                    </span>
-                    <span className="rounded border border-neutral-200 dark:border-neutral-800 px-2 py-0.5 text-xs text-neutral-500">
-                      {session.learning_date}
-                    </span>
-                    {session.course_title && (
-                      <span className="rounded border border-neutral-200 dark:border-neutral-800 px-2 py-0.5 text-xs text-neutral-800 dark:text-neutral-200">
-                        {session.course_title}
+        <Card>
+          <CardHeader title="Session History" description={`${count} total session(s)`} />
+          <CardContent>
+            <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
+              {sessions.map((session) => (
+                <div
+                  key={session.id}
+                  className="flex flex-wrap items-start justify-between gap-4 py-4 first:pt-0 last:pb-0"
+                >
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                        {session.duration_minutes} min
                       </span>
+                      <Badge>{session.learning_date}</Badge>
+                      {session.course_title && (
+                        <Link
+                          to={`/courses/${session.course}`}
+                          className="text-xs font-medium text-neutral-900 dark:text-neutral-100 underline underline-offset-4 hover:text-neutral-700 dark:hover:text-neutral-300"
+                        >
+                          {session.course_title}
+                        </Link>
+                      )}
+                    </div>
+                    {session.notes && (
+                      <p className="text-sm text-neutral-500">{session.notes}</p>
                     )}
                   </div>
-                  {session.notes && (
-                    <p className="text-sm text-neutral-500">{session.notes}</p>
-                  )}
-                </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => openEdit(session)}
-                    className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-3 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-600 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
-                  >
-                    Edit
-                  </button>
-                  {confirmDeleteId === session.id ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(session.id)}
-                        className="rounded-md bg-neutral-800 dark:bg-neutral-200 px-3 py-1.5 text-xs font-semibold text-neutral-100 dark:text-neutral-900 hover:bg-neutral-700 dark:hover:bg-neutral-300 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
-                      >
-                        Confirm Delete
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteId(null)}
-                        className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-3 py-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
-                      >
-                        Cancel
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDeleteId(session.id)}
-                      className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-3 py-1.5 text-xs font-medium text-neutral-500 hover:border-neutral-400 dark:hover:border-neutral-600 hover:text-neutral-800 dark:hover:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
-                    >
-                      Delete
-                    </button>
-                  )}
+                  <div className="flex shrink-0 items-center gap-2">
+                    {confirmDeleteId === session.id ? (
+                      <>
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          onClick={() => handleDelete(session.id)}
+                        >
+                          Confirm Delete
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => setConfirmDeleteId(null)}
+                        >
+                          Cancel
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => openEdit(session)}
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setConfirmDeleteId(session.id)}
+                          className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                        >
+                          Delete
+                        </Button>
+                      </>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              ))}
+            </div>
 
-          <Pagination
-            page={page}
-            count={count}
-            hasNext={hasNext}
-            hasPrevious={hasPrevious}
-            onPageChange={setPage}
-          />
-        </div>
+            <Pagination
+              page={page}
+              count={count}
+              hasNext={hasNext}
+              hasPrevious={hasPrevious}
+              onPageChange={setPage}
+            />
+          </CardContent>
+        </Card>
       )}
     </div>
   )

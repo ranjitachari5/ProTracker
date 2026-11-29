@@ -17,7 +17,7 @@ function ProtectedRoute({ children }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white text-sm text-neutral-500 dark:bg-black">
+      <div className="flex min-h-screen items-center justify-center bg-white dark:bg-neutral-950 text-sm text-neutral-500">
         Loading ProTracker...
       </div>
     )
@@ -31,7 +31,7 @@ function GuestRoute({ children }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white text-sm text-neutral-500 dark:bg-black">
+      <div className="flex min-h-screen items-center justify-center bg-white dark:bg-neutral-950 text-sm text-neutral-500">
         Loading ProTracker...
       </div>
     )

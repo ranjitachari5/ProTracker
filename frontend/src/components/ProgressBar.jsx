@@ -15,7 +15,7 @@ function ProgressBar({ value, label, heightClass = 'h-2', className = '' }) {
       aria-valuenow={clamped}
       aria-valuemin={0}
       aria-valuemax={100}
-      className={`${heightClass} overflow-hidden rounded-full border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black ${className}`.trim()}
+      className={`${heightClass} overflow-hidden rounded-md bg-neutral-100 dark:bg-neutral-800 ${className}`.trim()}
     >
       <div
         className="h-full transition-all duration-500"

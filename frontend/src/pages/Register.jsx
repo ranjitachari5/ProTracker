@@ -3,18 +3,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { parseApiError } from '../services/errorUtils'
 import { ErrorAlert, FieldError } from '../components/Alert'
+import Button from '../components/ui/Button'
 import ThemeToggle from '../components/ThemeToggle'
 import GoogleLoginButton from '../components/auth/GoogleLoginButton'
-
-function EyeIcon({ open }) {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-      <circle cx="12" cy="12" r="3" />
-      {!open && <path d="M4 4l16 16" />}
-    </svg>
-  )
-}
 
 function Register() {
   const navigate = useNavigate()
@@ -62,26 +53,26 @@ function Register() {
   }
 
   const inputClass =
-    'w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-4 py-3 text-neutral-800 dark:text-neutral-200 placeholder-neutral-500 transition-colors focus:border-neutral-600 dark:focus:border-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-600 dark:focus:ring-neutral-400'
+    'w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 transition-colors focus:border-neutral-900 dark:focus:border-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 dark:focus:ring-neutral-100/20'
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-white dark:bg-black px-4 py-10 text-neutral-800 dark:text-neutral-200">
-      <div className="absolute right-4 top-4">
+    <div className="relative flex min-h-screen items-center justify-center bg-white dark:bg-neutral-950 px-4 py-10 text-neutral-900 dark:text-neutral-100">
+      <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
         <ThemeToggle />
       </div>
-      <div className="w-full max-w-md rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black p-6 sm:p-8">
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold tracking-tight text-neutral-800 dark:text-neutral-200 sm:text-3xl">
+      <div className="w-full max-w-md rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-6 sm:p-8">
+        <div className="mb-6">
+          <h1 className="text-xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
             Create Account
           </h1>
-          <p className="mt-2 text-sm text-neutral-500">
+          <p className="mt-1 text-sm text-neutral-500">
             Start tracking your courses, sessions, and goals.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div>
-            <label htmlFor="reg-username" className="mb-2 block text-sm font-medium text-neutral-800 dark:text-neutral-200">
+            <label htmlFor="reg-username" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
               Username
             </label>
             <input
@@ -99,7 +90,7 @@ function Register() {
           </div>
 
           <div>
-            <label htmlFor="reg-email" className="mb-2 block text-sm font-medium text-neutral-800 dark:text-neutral-200">
+            <label htmlFor="reg-email" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
               Email
             </label>
             <input
@@ -117,7 +108,7 @@ function Register() {
           </div>
 
           <div>
-            <label htmlFor="reg-password" className="mb-2 block text-sm font-medium text-neutral-800 dark:text-neutral-200">
+            <label htmlFor="reg-password" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
               Password
             </label>
             <div className="relative">
@@ -130,15 +121,14 @@ function Register() {
                 placeholder="Create a strong password"
                 required
                 aria-invalid={Boolean(fieldErrors.password)}
-                className={`${inputClass} pr-12`}
+                className={`${inputClass} pr-16`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute inset-y-0 right-0 flex items-center px-3 text-neutral-500 transition-colors hover:text-neutral-800 dark:hover:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400 rounded-r-md"
+                className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-3 text-xs font-medium text-neutral-500 transition-colors hover:text-neutral-900 dark:hover:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-neutral-100"
               >
-                <EyeIcon open={showPassword} />
+                {showPassword ? 'Hide' : 'Show'}
               </button>
             </div>
             <FieldError message={fieldErrors.password} />
@@ -146,21 +136,17 @@ function Register() {
 
           <ErrorAlert message={error} />
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-md bg-neutral-800 dark:bg-neutral-200 px-4 py-3 text-sm font-semibold text-neutral-100 dark:text-neutral-900 transition-colors hover:bg-neutral-700 dark:hover:bg-neutral-300 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-black"
-          >
+          <Button type="submit" size="lg" className="w-full" disabled={submitting}>
             {submitting ? 'Creating account...' : 'Create Account'}
-          </button>
+          </Button>
         </form>
 
         <div className="my-5 flex items-center gap-3" aria-hidden="true">
-          <div className="h-px flex-1 bg-neutral-200 dark:bg-neutral-800" />
+          <div className="h-px flex-1 bg-neutral-200" />
           <span className="text-xs font-medium uppercase tracking-wider text-neutral-500">
             OR
           </span>
-          <div className="h-px flex-1 bg-neutral-200 dark:bg-neutral-800" />
+          <div className="h-px flex-1 bg-neutral-200" />
         </div>
 
         <GoogleLoginButton
@@ -174,7 +160,7 @@ function Register() {
           Already have an account?{' '}
           <Link
             to="/login"
-            className="font-medium text-neutral-800 dark:text-neutral-200 underline underline-offset-4 hover:text-neutral-700 dark:hover:text-neutral-300 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400 rounded-sm"
+            className="font-medium text-neutral-900 dark:text-neutral-100 underline underline-offset-4 hover:text-neutral-700 dark:hover:text-neutral-300 focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-neutral-100 rounded-sm"
           >
             Sign in
           </Link>

@@ -7,6 +7,11 @@ import {
 } from '../services/goalService'
 import { parseApiError } from '../services/errorUtils'
 import { ErrorAlert, FieldError } from '../components/Alert'
+import { Card, CardContent, CardHeader } from '../components/ui/Card'
+import Badge from '../components/ui/Badge'
+import Button from '../components/ui/Button'
+import EmptyState from '../components/ui/EmptyState'
+import PageHeader from '../components/ui/PageHeader'
 import Pagination from '../components/Pagination'
 import ProgressBar from '../components/ProgressBar'
 
@@ -183,251 +188,246 @@ function Goals() {
   }
 
   const inputClass =
-    'w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-3 py-2 text-sm text-neutral-800 dark:text-neutral-200 placeholder-neutral-500 transition-colors focus:border-neutral-600 dark:focus:border-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-600 dark:focus:ring-neutral-400'
+    'w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 px-3 py-2 text-sm text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 transition-colors focus:border-neutral-900 dark:focus:border-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 dark:focus:ring-neutral-100/20'
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 pb-5">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-neutral-800 dark:text-neutral-200">Goals</h1>
-          <p className="mt-1 text-sm text-neutral-500">
-            Set course completion targets or daily learning minute goals.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={showForm ? closeForm : openCreate}
-          className="rounded-md bg-neutral-800 dark:bg-neutral-200 px-4 py-2 text-sm font-semibold text-neutral-100 dark:text-neutral-900 transition-colors hover:bg-neutral-700 dark:hover:bg-neutral-300 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-black"
-        >
-          {showForm ? 'Cancel' : 'New Goal'}
-        </button>
-      </div>
+      <PageHeader
+        title="Goals"
+        description="Set course completion targets or daily learning minute goals."
+        actions={
+          <Button
+            variant={showForm ? 'secondary' : 'primary'}
+            onClick={showForm ? closeForm : openCreate}
+          >
+            {showForm ? 'Cancel' : 'New Goal'}
+          </Button>
+        }
+      />
 
       {showForm && (
-        <section className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black p-6">
-          <h2 className="text-lg font-semibold text-neutral-800 dark:text-neutral-200">
-            {editingId ? 'Edit Goal' : 'New Goal'}
-          </h2>
+        <Card>
+          <CardHeader title={editingId ? 'Edit Goal' : 'New Goal'} />
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="goal-title" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                    Title
+                  </label>
+                  <input
+                    id="goal-title"
+                    type="text"
+                    maxLength={100}
+                    value={form.title}
+                    onChange={(e) => setForm({ ...form, title: e.target.value })}
+                    placeholder="e.g. Finish 2 React courses"
+                    required
+                    className={inputClass}
+                  />
+                  <FieldError message={fieldErrors.title} />
+                </div>
 
-          <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="goal-type" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                    Goal Type
+                  </label>
+                  <select
+                    id="goal-type"
+                    value={form.goal_type}
+                    onChange={(e) => setForm({ ...form, goal_type: e.target.value })}
+                    className={inputClass}
+                  >
+                    {GOAL_TYPES.map((type) => (
+                      <option key={type.value} value={type.value}>
+                        {type.label}
+                      </option>
+                    ))}
+                  </select>
+                  <FieldError message={fieldErrors.goal_type} />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div>
+                  <label htmlFor="goal-target" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                    Target Value ({form.goal_type === 'daily_learning' ? 'minutes' : 'courses'})
+                  </label>
+                  <input
+                    id="goal-target"
+                    type="number"
+                    min={1}
+                    value={form.target_value}
+                    onChange={(e) => setForm({ ...form, target_value: e.target.value })}
+                    required
+                    className={inputClass}
+                  />
+                  <FieldError message={fieldErrors.target_value} />
+                </div>
+
+                <div>
+                  <label htmlFor="goal-start" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                    Start Date
+                  </label>
+                  <input
+                    id="goal-start"
+                    type="date"
+                    value={form.start_date}
+                    onChange={(e) => setForm({ ...form, start_date: e.target.value })}
+                    required
+                    className={inputClass}
+                  />
+                  <FieldError message={fieldErrors.start_date} />
+                </div>
+
+                <div>
+                  <label htmlFor="goal-end" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                    End Date
+                  </label>
+                  <input
+                    id="goal-end"
+                    type="date"
+                    value={form.end_date}
+                    onChange={(e) => setForm({ ...form, end_date: e.target.value })}
+                    required
+                    className={inputClass}
+                  />
+                  <FieldError message={fieldErrors.end_date} />
+                </div>
+              </div>
+
               <div>
-                <label htmlFor="goal-title" className="mb-1.5 block text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                  Title
+                <label htmlFor="goal-description" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                  Description (optional)
                 </label>
-                <input
-                  id="goal-title"
-                  type="text"
-                  maxLength={100}
-                  value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  placeholder="e.g. Finish 2 React courses"
-                  required
+                <textarea
+                  id="goal-description"
+                  rows={2}
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  placeholder="Notes about this goal"
                   className={inputClass}
                 />
-                <FieldError message={fieldErrors.title} />
+                <FieldError message={fieldErrors.description} />
               </div>
 
-              <div>
-                <label htmlFor="goal-type" className="mb-1.5 block text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                  Goal Type
-                </label>
-                <select
-                  id="goal-type"
-                  value={form.goal_type}
-                  onChange={(e) => setForm({ ...form, goal_type: e.target.value })}
-                  className={inputClass}
-                >
-                  {GOAL_TYPES.map((type) => (
-                    <option key={type.value} value={type.value} className="bg-white dark:bg-black text-neutral-800 dark:text-neutral-200">
-                      {type.label}
-                    </option>
-                  ))}
-                </select>
-                <FieldError message={fieldErrors.goal_type} />
+              <ErrorAlert message={formError} />
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <Button type="submit" disabled={submitting}>
+                  {submitting ? 'Saving...' : editingId ? 'Save Changes' : 'Create Goal'}
+                </Button>
+                <Button variant="secondary" onClick={closeForm}>
+                  Cancel
+                </Button>
               </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div>
-                <label htmlFor="goal-target" className="mb-1.5 block text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                  Target Value ({form.goal_type === 'daily_learning' ? 'minutes' : 'courses'})
-                </label>
-                <input
-                  id="goal-target"
-                  type="number"
-                  min={1}
-                  value={form.target_value}
-                  onChange={(e) => setForm({ ...form, target_value: e.target.value })}
-                  required
-                  className={inputClass}
-                />
-                <FieldError message={fieldErrors.target_value} />
-              </div>
-
-              <div>
-                <label htmlFor="goal-start" className="mb-1.5 block text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                  Start Date
-                </label>
-                <input
-                  id="goal-start"
-                  type="date"
-                  value={form.start_date}
-                  onChange={(e) => setForm({ ...form, start_date: e.target.value })}
-                  required
-                  className={inputClass}
-                />
-                <FieldError message={fieldErrors.start_date} />
-              </div>
-
-              <div>
-                <label htmlFor="goal-end" className="mb-1.5 block text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                  End Date
-                </label>
-                <input
-                  id="goal-end"
-                  type="date"
-                  value={form.end_date}
-                  onChange={(e) => setForm({ ...form, end_date: e.target.value })}
-                  required
-                  className={inputClass}
-                />
-                <FieldError message={fieldErrors.end_date} />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="goal-description" className="mb-1.5 block text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                Description (optional)
-              </label>
-              <textarea
-                id="goal-description"
-                rows={2}
-                value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
-                placeholder="Notes about this goal"
-                className={inputClass}
-              />
-              <FieldError message={fieldErrors.description} />
-            </div>
-
-            <ErrorAlert message={formError} />
-
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="submit"
-                disabled={submitting}
-                className="rounded-md bg-neutral-800 dark:bg-neutral-200 px-4 py-2 text-sm font-semibold text-neutral-100 dark:text-neutral-900 hover:bg-neutral-700 dark:hover:bg-neutral-300 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
-              >
-                {submitting ? 'Saving...' : editingId ? 'Save Changes' : 'Create Goal'}
-              </button>
-              <button
-                type="button"
-                onClick={closeForm}
-                className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-4 py-2 text-sm font-medium text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-600 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
-        </section>
+            </form>
+          </CardContent>
+        </Card>
       )}
 
       <ErrorAlert message={error} />
 
       {loading ? (
-        <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black p-6 text-sm text-neutral-500">
-          Loading goals...
-        </div>
+        <Card>
+          <CardContent className="text-sm text-neutral-500">
+            Loading goals...
+          </CardContent>
+        </Card>
       ) : goals.length === 0 ? (
-        <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black p-8 text-center text-sm text-neutral-500">
-          No goals created yet.
-        </div>
+        <EmptyState
+          title="No goals created yet"
+          description="Create a goal to track your course targets or daily minutes."
+          action={<Button onClick={openCreate}>New Goal</Button>}
+        />
       ) : (
-        <div className="space-y-4">
-          {goals.map((goal) => {
-            const pct = Math.min(
-              100,
-              Math.round(((goal.current_value || 0) / (goal.target_value || 1)) * 100)
-            )
-            const unit = goal.goal_type === 'daily_learning' ? 'min today' : 'courses'
+        <>
+          <div className="space-y-4">
+            {goals.map((goal) => {
+              const pct = Math.min(
+                100,
+                Math.round(((goal.current_value || 0) / (goal.target_value || 1)) * 100)
+              )
+              const unit = goal.goal_type === 'daily_learning' ? 'min today' : 'courses'
 
-            return (
-              <article
-                key={goal.id}
-                className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black p-5"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-lg font-semibold text-neutral-800 dark:text-neutral-200">{goal.title}</h2>
-                      <span className="rounded border border-neutral-200 dark:border-neutral-800 px-2 py-0.5 text-xs text-neutral-500">
-                        {goal.goal_type === 'daily_learning' ? 'Daily Learning' : 'Course Target'}
-                      </span>
-                      {goal.is_completed && (
-                        <span className="rounded bg-neutral-800 dark:bg-neutral-200 px-2 py-0.5 text-xs font-semibold text-neutral-100 dark:text-neutral-900">
-                          Completed
-                        </span>
-                      )}
+              return (
+                <Card key={goal.id}>
+                  <CardContent className="space-y-4 p-5">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
+                            {goal.title}
+                          </h2>
+                          <Badge>
+                            {goal.goal_type === 'daily_learning' ? 'Daily Learning' : 'Course Target'}
+                          </Badge>
+                          <Badge tone={goal.is_completed ? 'solid' : 'neutral'}>
+                            {goal.is_completed ? 'Completed' : 'Active'}
+                          </Badge>
+                        </div>
+                        {goal.description && (
+                          <p className="text-sm text-neutral-500">{goal.description}</p>
+                        )}
+                        <p className="text-xs text-neutral-500">
+                          {goal.start_date} &rarr; {goal.end_date}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        {confirmDeleteId === goal.id ? (
+                          <>
+                            <Button
+                              variant="danger"
+                              size="sm"
+                              onClick={() => handleDelete(goal.id)}
+                            >
+                              Confirm Delete
+                            </Button>
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => setConfirmDeleteId(null)}
+                            >
+                              Cancel
+                            </Button>
+                          </>
+                        ) : (
+                          <>
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => openEdit(goal)}
+                            >
+                              Edit
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setConfirmDeleteId(goal.id)}
+                              className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                            >
+                              Delete
+                            </Button>
+                          </>
+                        )}
+                      </div>
                     </div>
-                    {goal.description && (
-                      <p className="text-sm text-neutral-500">{goal.description}</p>
-                    )}
-                    <p className="text-xs text-neutral-500">
-                      {goal.start_date} &rarr; {goal.end_date}
-                    </p>
-                  </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => openEdit(goal)}
-                      className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-3 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-600 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
-                    >
-                      Edit
-                    </button>
-                    {confirmDeleteId === goal.id ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(goal.id)}
-                          className="rounded-md bg-neutral-800 dark:bg-neutral-200 px-3 py-1.5 text-xs font-semibold text-neutral-100 dark:text-neutral-900 hover:bg-neutral-700 dark:hover:bg-neutral-300 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
-                        >
-                          Confirm Delete
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(null)}
-                          className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-3 py-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
-                        >
-                          Cancel
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteId(goal.id)}
-                        className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-3 py-1.5 text-xs font-medium text-neutral-500 hover:border-neutral-400 dark:hover:border-neutral-600 hover:text-neutral-800 dark:hover:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
-                      >
-                        Delete
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <div className="mt-4 space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-neutral-500">
-                      {goal.current_value} / {goal.target_value} {unit}
-                    </span>
-                    <span className="font-medium text-neutral-800 dark:text-neutral-200">{pct}%</span>
-                  </div>
-                  <ProgressBar value={pct} label={`${goal.title} progress`} />
-                </div>
-              </article>
-            )
-          })}
+                    <div className="space-y-1.5 border-t border-neutral-200 dark:border-neutral-800 pt-4">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-neutral-500">
+                          {goal.current_value} / {goal.target_value} {unit}
+                        </span>
+                        <span className="font-medium text-neutral-900 dark:text-neutral-100">{pct}%</span>
+                      </div>
+                      <ProgressBar value={pct} label={`${goal.title} progress`} />
+                    </div>
+                  </CardContent>
+                </Card>
+              )
+            })}
+          </div>
 
           <Pagination
             page={page}
@@ -436,7 +436,7 @@ function Goals() {
             hasPrevious={hasPrevious}
             onPageChange={setPage}
           />
-        </div>
+        </>
       )}
     </div>
   )

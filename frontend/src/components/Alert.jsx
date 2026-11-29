@@ -3,7 +3,7 @@ export function ErrorAlert({ message }) {
   return (
     <div
       role="alert"
-      className="rounded-md border border-red-300 bg-white px-4 py-3 text-sm text-red-600 dark:border-red-800 dark:bg-black dark:text-red-500"
+      className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
     >
       {message}
     </div>
@@ -12,5 +12,5 @@ export function ErrorAlert({ message }) {
 
 export function FieldError({ message }) {
   if (!message) return null
-  return <p className="mt-1.5 text-xs text-red-600 dark:text-red-500">{message}</p>
+  return <p className="mt-1 text-xs font-medium text-red-600">{message}</p>
 }

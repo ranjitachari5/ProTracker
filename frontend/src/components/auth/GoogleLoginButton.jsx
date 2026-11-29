@@ -131,7 +131,7 @@ function GoogleLoginButton({
 
         window.google.accounts.id.renderButton(container, {
           type: 'standard',
-          theme: theme === 'dark' ? 'filled_black' : 'outline',
+          theme: 'outline',
           size: 'large',
           text,
           shape: 'rectangular',
@@ -165,9 +165,8 @@ function GoogleLoginButton({
       {clientId && (
         <div
           ref={buttonContainerRef}
-          className={`flex w-full justify-center overflow-hidden rounded-md ${
-            disabled || submitting ? 'pointer-events-none opacity-50' : ''
-          }`}
+          className={`flex w-full justify-center overflow-hidden rounded-md ${disabled || submitting ? 'pointer-events-none opacity-50' : ''
+            }`}
         />
       )}
 
@@ -176,7 +175,7 @@ function GoogleLoginButton({
           type="button"
           disabled={disabled || submitting}
           onClick={handleFallbackClick}
-          className="flex w-full items-center justify-center gap-3 rounded-md border border-neutral-200 bg-white px-4 py-2.5 text-sm font-medium text-neutral-800 transition-colors hover:border-neutral-400 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:border-neutral-800 dark:bg-black dark:text-neutral-200 dark:hover:border-neutral-600 dark:focus:ring-neutral-400"
+          className="flex w-full items-center justify-center gap-3 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 px-4 py-2.5 text-sm font-medium text-neutral-900 dark:text-neutral-100 transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-900 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-neutral-100"
         >
           <GoogleGLogo />
           <span>

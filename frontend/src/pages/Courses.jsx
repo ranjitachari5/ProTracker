@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   getCourses,
   createCourse,
@@ -9,10 +9,15 @@ import {
 } from '../services/courseService'
 import { parseApiError } from '../services/errorUtils'
 import { ErrorAlert, FieldError } from '../components/Alert'
+import { Card, CardContent, CardHeader } from '../components/ui/Card'
+import Badge from '../components/ui/Badge'
+import Button from '../components/ui/Button'
+import EmptyState from '../components/ui/EmptyState'
+import PageHeader from '../components/ui/PageHeader'
 import Pagination from '../components/Pagination'
 import ProgressBar from '../components/ProgressBar'
 
-const PLATFORMS = ['Youtube', 'Udemy', 'Coursera','Others']
+const PLATFORMS = ['Youtube', 'Udemy', 'Coursera', 'Others']
 const STATUS_OPTIONS = [
   { value: 'not_started', label: 'Not Started' },
   { value: 'in_progress', label: 'In Progress' },
@@ -33,6 +38,8 @@ const emptyForm = {
 }
 
 function Courses() {
+  const [searchParams, setSearchParams] = useSearchParams()
+
   const [courses, setCourses] = useState([])
   const [count, setCount] = useState(0)
   const [hasNext, setHasNext] = useState(false)
@@ -47,7 +54,7 @@ function Courses() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  const [showForm, setShowForm] = useState(false)
+  const [showForm, setShowForm] = useState(() => searchParams.get('new') === '1')
   const [editingId, setEditingId] = useState(null)
   const [form, setForm] = useState(emptyForm)
   const [formError, setFormError] = useState('')
@@ -137,6 +144,10 @@ function Courses() {
     setForm(emptyForm)
     setFormError('')
     setFieldErrors({})
+    if (searchParams.get('new')) {
+      searchParams.delete('new')
+      setSearchParams(searchParams, { replace: true })
+    }
   }
 
   const handleSubmit = async (event) => {
@@ -224,359 +235,342 @@ function Courses() {
   }
 
   const inputClass =
-    'w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-3 py-2 text-sm text-neutral-800 dark:text-neutral-200 placeholder-neutral-500 transition-colors focus:border-neutral-600 dark:focus:border-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-600 dark:focus:ring-neutral-400'
+    'w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 px-3 py-2 text-sm text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 transition-colors focus:border-neutral-900 dark:focus:border-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 dark:focus:ring-neutral-100/20'
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 pb-5">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-neutral-800 dark:text-neutral-200">Courses</h1>
-          <p className="mt-1 text-sm text-neutral-500">
-            Track courses across YouTube, Udemy, and Coursera.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={showForm ? closeForm : openCreate}
-          className="rounded-md bg-neutral-800 dark:bg-neutral-200 px-4 py-2 text-sm font-semibold text-neutral-100 dark:text-neutral-900 transition-colors hover:bg-neutral-700 dark:hover:bg-neutral-300 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-black"
-        >
-          {showForm ? 'Cancel' : 'Add Course'}
-        </button>
-      </div>
+      <PageHeader
+        title="Courses"
+        description="Track courses across YouTube, Udemy, Coursera, and others."
+        actions={
+          <Button
+            variant={showForm ? 'secondary' : 'primary'}
+            onClick={showForm ? closeForm : openCreate}
+          >
+            {showForm ? 'Cancel' : 'Add Course'}
+          </Button>
+        }
+      />
 
       {showForm && (
-        <section className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black p-6">
-          <h2 className="text-lg font-semibold text-neutral-800 dark:text-neutral-200">
-            {editingId ? 'Edit Course' : 'New Course'}
-          </h2>
+        <Card>
+          <CardHeader title={editingId ? 'Edit Course' : 'New Course'} />
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="course-title" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                    Title (min 6 chars)
+                  </label>
+                  <input
+                    id="course-title"
+                    type="text"
+                    maxLength={60}
+                    value={form.title}
+                    onChange={(e) => setForm({ ...form, title: e.target.value })}
+                    placeholder="e.g. React Router Mastery"
+                    required
+                    className={inputClass}
+                  />
+                  <FieldError message={fieldErrors.title} />
+                </div>
 
-          <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="course-platform" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                    Platform
+                  </label>
+                  <select
+                    id="course-platform"
+                    value={form.platform}
+                    onChange={(e) => setForm({ ...form, platform: e.target.value })}
+                    className={inputClass}
+                  >
+                    {PLATFORMS.map((p) => (
+                      <option key={p} value={p}>{p}</option>
+                    ))}
+                  </select>
+                  <FieldError message={fieldErrors.platform} />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="course-url" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                    Course URL
+                  </label>
+                  <input
+                    id="course-url"
+                    type="url"
+                    value={form.course_url}
+                    onChange={(e) => setForm({ ...form, course_url: e.target.value })}
+                    placeholder="https://example.com/course"
+                    required
+                    className={inputClass}
+                  />
+                  <FieldError message={fieldErrors.course_url} />
+                </div>
+
+                <div>
+                  <label htmlFor="course-progress" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                    Progress (0–100%)
+                  </label>
+                  <input
+                    id="course-progress"
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={form.progress}
+                    onChange={(e) => setForm({ ...form, progress: e.target.value })}
+                    className={inputClass}
+                  />
+                  <FieldError message={fieldErrors.progress} />
+                </div>
+              </div>
+
               <div>
-                <label htmlFor="course-title" className="mb-1.5 block text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                  Title (min 6 chars)
+                <label htmlFor="course-description" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                  Description (optional, max 200 chars)
                 </label>
-                <input
-                  id="course-title"
-                  type="text"
-                  maxLength={60}
-                  value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  placeholder="e.g. React Router Mastery"
-                  required
+                <textarea
+                  id="course-description"
+                  rows={2}
+                  maxLength={200}
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  placeholder="Brief notes about the course"
                   className={inputClass}
                 />
-                <FieldError message={fieldErrors.title} />
+                <FieldError message={fieldErrors.description} />
               </div>
 
-              <div>
-                <label htmlFor="course-platform" className="mb-1.5 block text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                  Platform
-                </label>
-                <select
-                  id="course-platform"
-                  value={form.platform}
-                  onChange={(e) => setForm({ ...form, platform: e.target.value })}
-                  className={inputClass}
-                >
-                  {PLATFORMS.map((p) => (
-                    <option key={p} value={p} className="bg-white dark:bg-black text-neutral-800 dark:text-neutral-200">
-                      {p}
-                    </option>
-                  ))}
-                </select>
-                <FieldError message={fieldErrors.platform} />
-              </div>
-            </div>
+              <ErrorAlert message={formError} />
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="course-url" className="mb-1.5 block text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                  Course URL
-                </label>
-                <input
-                  id="course-url"
-                  type="url"
-                  value={form.course_url}
-                  onChange={(e) => setForm({ ...form, course_url: e.target.value })}
-                  placeholder="https://example.com/course"
-                  required
-                  className={inputClass}
-                />
-                <FieldError message={fieldErrors.course_url} />
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <Button type="submit" disabled={submitting}>
+                  {submitting ? 'Saving...' : editingId ? 'Save Changes' : 'Create Course'}
+                </Button>
+                <Button variant="secondary" onClick={closeForm}>
+                  Cancel
+                </Button>
               </div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
 
-              <div>
-                <label htmlFor="course-progress" className="mb-1.5 block text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                  Progress (0–100%)
-                </label>
-                <input
-                  id="course-progress"
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={form.progress}
-                  onChange={(e) => setForm({ ...form, progress: e.target.value })}
-                  className={inputClass}
-                />
-                <FieldError message={fieldErrors.progress} />
-              </div>
+      {/* Filters */}
+      <Card>
+        <CardContent className="p-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label htmlFor="filter-search" className="mb-1 block text-xs font-medium text-neutral-500">
+                Search
+              </label>
+              <input
+                id="filter-search"
+                type="search"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value)
+                  setPage(1)
+                }}
+                placeholder="Search title or description"
+                className={inputClass}
+              />
             </div>
 
             <div>
-              <label htmlFor="course-description" className="mb-1.5 block text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                Description (optional, max 200 chars)
+              <label htmlFor="filter-platform" className="mb-1 block text-xs font-medium text-neutral-500">
+                Platform
               </label>
-              <textarea
-                id="course-description"
-                rows={2}
-                maxLength={200}
-                value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
-                placeholder="Brief notes about the course"
+              <select
+                id="filter-platform"
+                value={platform}
+                onChange={(e) => {
+                  setPlatform(e.target.value)
+                  setPage(1)
+                }}
                 className={inputClass}
-              />
-              <FieldError message={fieldErrors.description} />
+              >
+                <option value="">All platforms</option>
+                {PLATFORMS.map((p) => (
+                  <option key={p} value={p}>{p}</option>
+                ))}
+              </select>
             </div>
 
-            <ErrorAlert message={formError} />
-
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="submit"
-                disabled={submitting}
-                className="rounded-md bg-neutral-800 dark:bg-neutral-200 px-4 py-2 text-sm font-semibold text-neutral-100 dark:text-neutral-900 transition-colors hover:bg-neutral-700 dark:hover:bg-neutral-300 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-black"
+            <div>
+              <label htmlFor="filter-status" className="mb-1 block text-xs font-medium text-neutral-500">
+                Status
+              </label>
+              <select
+                id="filter-status"
+                value={status}
+                onChange={(e) => {
+                  setStatus(e.target.value)
+                  setPage(1)
+                }}
+                className={inputClass}
               >
-                {submitting ? 'Saving...' : editingId ? 'Save Changes' : 'Create Course'}
-              </button>
-              <button
-                type="button"
-                onClick={closeForm}
-                className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-4 py-2 text-sm font-medium text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-600 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
-              >
-                Cancel
-              </button>
+                <option value="">All statuses</option>
+                {STATUS_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
             </div>
-          </form>
-        </section>
-      )}
 
-      {/* Filters, Search, Ordering */}
-      <section className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black p-4">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <label htmlFor="filter-search" className="mb-1 block text-xs font-medium text-neutral-500">
-              Search
-            </label>
-            <input
-              id="filter-search"
-              type="search"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value)
-                setPage(1)
-              }}
-              placeholder="Search title or description"
-              className={inputClass}
-            />
+            <div>
+              <label htmlFor="filter-ordering" className="mb-1 block text-xs font-medium text-neutral-500">
+                Sort by
+              </label>
+              <select
+                id="filter-ordering"
+                value={ordering}
+                onChange={(e) => {
+                  setOrdering(e.target.value)
+                  setPage(1)
+                }}
+                className={inputClass}
+              >
+                <option value="-created_at">Newest first</option>
+                <option value="created_at">Oldest first</option>
+                <option value="-progress">Progress (high to low)</option>
+                <option value="progress">Progress (low to high)</option>
+                <option value="title">Title (A–Z)</option>
+                <option value="-title">Title (Z–A)</option>
+              </select>
+            </div>
           </div>
-
-          <div>
-            <label htmlFor="filter-platform" className="mb-1 block text-xs font-medium text-neutral-500">
-              Platform
-            </label>
-            <select
-              id="filter-platform"
-              value={platform}
-              onChange={(e) => {
-                setPlatform(e.target.value)
-                setPage(1)
-              }}
-              className={inputClass}
-            >
-              <option value="" className="bg-white dark:bg-black text-neutral-800 dark:text-neutral-200">All platforms</option>
-              {PLATFORMS.map((p) => (
-                <option key={p} value={p} className="bg-white dark:bg-black text-neutral-800 dark:text-neutral-200">{p}</option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="filter-status" className="mb-1 block text-xs font-medium text-neutral-500">
-              Status
-            </label>
-            <select
-              id="filter-status"
-              value={status}
-              onChange={(e) => {
-                setStatus(e.target.value)
-                setPage(1)
-              }}
-              className={inputClass}
-            >
-              <option value="" className="bg-white dark:bg-black text-neutral-800 dark:text-neutral-200">All statuses</option>
-              {STATUS_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value} className="bg-white dark:bg-black text-neutral-800 dark:text-neutral-200">
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="filter-ordering" className="mb-1 block text-xs font-medium text-neutral-500">
-              Sort by
-            </label>
-            <select
-              id="filter-ordering"
-              value={ordering}
-              onChange={(e) => {
-                setOrdering(e.target.value)
-                setPage(1)
-              }}
-              className={inputClass}
-            >
-              <option value="-created_at" className="bg-white dark:bg-black text-neutral-800 dark:text-neutral-200">Newest first</option>
-              <option value="created_at" className="bg-white dark:bg-black text-neutral-800 dark:text-neutral-200">Oldest first</option>
-              <option value="-progress" className="bg-white dark:bg-black text-neutral-800 dark:text-neutral-200">Progress (high to low)</option>
-              <option value="progress" className="bg-white dark:bg-black text-neutral-800 dark:text-neutral-200">Progress (low to high)</option>
-              <option value="title" className="bg-white dark:bg-black text-neutral-800 dark:text-neutral-200">Title (A–Z)</option>
-              <option value="-title" className="bg-white dark:bg-black text-neutral-800 dark:text-neutral-200">Title (Z–A)</option>
-            </select>
-          </div>
-        </div>
-      </section>
+        </CardContent>
+      </Card>
 
       <ErrorAlert message={error} />
 
       {loading ? (
-        <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black p-6 text-sm text-neutral-500">
-          Loading courses...
-        </div>
+        <Card>
+          <CardContent className="text-sm text-neutral-500">
+            Loading courses...
+          </CardContent>
+        </Card>
       ) : courses.length === 0 ? (
-        <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black p-8 text-center">
-          <p className="text-sm text-neutral-500">
-            No courses found matching your filters.
-          </p>
-        </div>
+        <EmptyState
+          title="No courses found"
+          description="No courses match your current filters."
+          action={<Button onClick={openCreate}>Add Course</Button>}
+        />
       ) : (
-        <div className="space-y-4">
-          {courses.map((course) => (
-            <article
-              key={course.id}
-              className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black p-5"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                      to={`/courses/${course.id}`}
-                      className="text-lg font-semibold text-neutral-800 dark:text-neutral-200 hover:underline focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400 rounded-sm"
-                    >
-                      {course.title}
-                    </Link>
-                    <span className="rounded border border-neutral-200 dark:border-neutral-800 px-2 py-0.5 text-xs text-neutral-500">
-                      {course.platform}
-                    </span>
-                    <span className="rounded border border-neutral-200 dark:border-neutral-800 px-2 py-0.5 text-xs text-neutral-800 dark:text-neutral-200">
-                      {STATUS_LABELS[course.status] || course.status}
-                    </span>
+        <>
+          <div className="space-y-4">
+            {courses.map((course) => (
+              <Card key={course.id}>
+                <CardContent className="space-y-4 p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          to={`/courses/${course.id}`}
+                          className="text-base font-semibold text-neutral-900 dark:text-neutral-100 hover:underline"
+                        >
+                          {course.title}
+                        </Link>
+                        <Badge>{course.platform}</Badge>
+                        <Badge tone={course.status === 'completed' ? 'solid' : 'neutral'}>
+                          {STATUS_LABELS[course.status] || course.status}
+                        </Badge>
+                      </div>
+
+                      {course.description && (
+                        <p className="text-sm text-neutral-500">{course.description}</p>
+                      )}
+
+                      <a
+                        href={course.course_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-block max-w-full truncate text-xs text-neutral-500 underline underline-offset-4 hover:text-neutral-900 dark:hover:text-neutral-100"
+                      >
+                        {course.course_url}
+                      </a>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        to={`/courses/${course.id}`}
+                        className="inline-flex h-8 items-center rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 px-3 text-xs font-medium text-neutral-900 dark:text-neutral-100 hover:bg-neutral-50 dark:hover:bg-neutral-900"
+                      >
+                        Details
+                      </Link>
+                      <Button variant="secondary" size="sm" onClick={() => openEdit(course)}>
+                        Edit
+                      </Button>
+                      {confirmDeleteId === course.id ? (
+                        <>
+                          <Button
+                            variant="danger"
+                            size="sm"
+                            disabled={busyId === course.id}
+                            onClick={() => handleDelete(course.id)}
+                          >
+                            Confirm Delete
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => setConfirmDeleteId(null)}
+                          >
+                            Cancel
+                          </Button>
+                        </>
+                      ) : (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setConfirmDeleteId(course.id)}
+                          className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                        >
+                          Delete
+                        </Button>
+                      )}
+                    </div>
                   </div>
 
-                  {course.description && (
-                    <p className="text-sm text-neutral-500">{course.description}</p>
-                  )}
-
-                  <a
-                    href={course.course_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-block text-xs text-neutral-500 underline underline-offset-4 hover:text-neutral-800 dark:hover:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400 rounded-sm"
-                  >
-                    {course.course_url}
-                  </a>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <Link
-                    to={`/courses/${course.id}`}
-                    className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-3 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-600 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
-                  >
-                    Details
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => openEdit(course)}
-                    className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-3 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-600 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
-                  >
-                    Edit
-                  </button>
-                  {confirmDeleteId === course.id ? (
-                    <>
-                      <button
-                        type="button"
-                        disabled={busyId === course.id}
-                        onClick={() => handleDelete(course.id)}
-                        className="rounded-md bg-neutral-800 dark:bg-neutral-200 px-3 py-1.5 text-xs font-semibold text-neutral-100 dark:text-neutral-900 hover:bg-neutral-700 dark:hover:bg-neutral-300 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
+                  <div className="space-y-2 border-t border-neutral-200 dark:border-neutral-800 pt-4">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-neutral-500">Progress</span>
+                      <span className="font-medium text-neutral-900 dark:text-neutral-100">{course.progress}%</span>
+                    </div>
+                    <ProgressBar value={course.progress} label={`${course.title} progress`} />
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={busyId === course.id || course.progress <= 0}
+                        onClick={() => handleQuickProgress(course.id, course.progress - 10)}
                       >
-                        Confirm Delete
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteId(null)}
-                        className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-3 py-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
+                        -10%
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={busyId === course.id || course.progress >= 100}
+                        onClick={() => handleQuickProgress(course.id, course.progress + 10)}
                       >
-                        Cancel
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDeleteId(course.id)}
-                      className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-3 py-1.5 text-xs font-medium text-neutral-500 hover:border-neutral-400 dark:hover:border-neutral-600 hover:text-neutral-800 dark:hover:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
-                    >
-                      Delete
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-4 space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-neutral-500">Progress</span>
-                  <span className="font-medium text-neutral-800 dark:text-neutral-200">{course.progress}%</span>
-                </div>
-                <ProgressBar value={course.progress} label={`${course.title} progress`} />
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <button
-                    type="button"
-                    disabled={busyId === course.id || course.progress <= 0}
-                    onClick={() => handleQuickProgress(course.id, course.progress - 10)}
-                    className="rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-2.5 py-1 text-xs text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-600 disabled:opacity-40 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
-                  >
-                    -10%
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busyId === course.id || course.progress >= 100}
-                    onClick={() => handleQuickProgress(course.id, course.progress + 10)}
-                    className="rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-2.5 py-1 text-xs text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-600 disabled:opacity-40 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
-                  >
-                    +10%
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busyId === course.id || course.progress === 100}
-                    onClick={() => handleQuickProgress(course.id, 100)}
-                    className="rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-2.5 py-1 text-xs text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-600 disabled:opacity-40 focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400"
-                  >
-                    Mark 100%
-                  </button>
-                </div>
-              </div>
-            </article>
-          ))}
+                        +10%
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={busyId === course.id || course.progress === 100}
+                        onClick={() => handleQuickProgress(course.id, 100)}
+                      >
+                        Mark 100%
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
 
           <Pagination
             page={page}
@@ -585,7 +579,7 @@ function Courses() {
             hasPrevious={hasPrevious}
             onPageChange={setPage}
           />
-        </div>
+        </>
       )}
     </div>
   )

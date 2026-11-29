@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import ThemeToggle from '../components/ThemeToggle'
 
 const navItems = [
-  { to: '/dashboard', label: 'Dashboard' },
+  { to: '/dashboard', label: 'Overview' },
   { to: '/courses', label: 'Courses' },
   { to: '/progress', label: 'Progress' },
   { to: '/sessions', label: 'Sessions' },
@@ -23,23 +23,23 @@ function AppLayout() {
   }
 
   const linkClass = ({ isActive }) =>
-    `px-3 py-2 text-sm font-medium transition-colors rounded-md focus:outline-none focus:ring-2 focus:ring-neutral-600 dark:focus:ring-neutral-400 ${
+    `rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-neutral-100 ${
       isActive
-        ? 'text-black bg-neutral-100 border border-neutral-200 dark:text-white dark:bg-neutral-900 dark:border-neutral-800'
-        : 'text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 border border-transparent'
+        ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900'
+        : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100'
     }`
 
   return (
-    <div className="min-h-screen bg-white text-black dark:bg-black dark:text-white">
-      <header className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+    <div className="min-h-screen bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+      <header className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-6">
-            <NavLink
+            <Link
               to="/dashboard"
-              className="rounded-md py-2 text-3xl font-semibold tracking-tight text-black focus:outline-none  dark:text-white dark:focus:ring-white"
+              className="rounded-md px-1 text-base font-semibold tracking-tight text-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:text-neutral-100 dark:focus:ring-neutral-100"
             >
               ProTracker
-            </NavLink>
+            </Link>
 
             <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
               {navItems.map((item) => (
@@ -52,15 +52,15 @@ function AppLayout() {
 
           <div className="hidden items-center gap-3 md:flex">
             {user && (
-              <span className="text-sm text-neutral-500">
-                Signed in as <span className="text-neutral-800 dark:text-neutral-200">{user.username}</span>
+              <span className="text-sm text-neutral-500 dark:text-neutral-400">
+                {user.username}
               </span>
             )}
             <ThemeToggle />
             <button
               type="button"
               onClick={handleLogout}
-              className="rounded-md border border-neutral-200 bg-red-500 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:border-black focus:outline-none focus:ring-2 focus:ring-black dark:border-neutral-800 dark:bg-red-500 dark:text-white dark:hover:border-white dark:focus:ring-white"
+              className="rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:bg-neutral-900 dark:focus:ring-neutral-100"
             >
               Logout
             </button>
@@ -73,7 +73,7 @@ function AppLayout() {
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-expanded={menuOpen}
               aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-sm font-medium text-black hover:border-black focus:outline-none focus:ring-2 focus:ring-black dark:border-neutral-800 dark:bg-black dark:text-white dark:hover:border-white dark:focus:ring-white"
+              className="rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-sm font-medium text-neutral-900 hover:bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:bg-neutral-900 dark:focus:ring-neutral-100"
             >
               {menuOpen ? 'Close' : 'Menu'}
             </button>
@@ -81,7 +81,7 @@ function AppLayout() {
         </div>
 
         {menuOpen && (
-          <div className="border-t border-neutral-200 bg-white px-4 py-3 dark:border-neutral-800 dark:bg-black md:hidden">
+          <div className="border-t border-neutral-200 bg-white px-4 py-3 dark:border-neutral-800 dark:bg-neutral-950 md:hidden">
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
               {navItems.map((item) => (
                 <NavLink
@@ -96,14 +96,14 @@ function AppLayout() {
             </nav>
             <div className="mt-3 flex items-center justify-between border-t border-neutral-200 pt-3 dark:border-neutral-800">
               {user && (
-                <span className="text-sm text-neutral-500">
-                  Signed in as <span className="text-neutral-800 dark:text-neutral-200">{user.username}</span>
+                <span className="text-sm text-neutral-500 dark:text-neutral-400">
+                  {user.username}
                 </span>
               )}
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-sm font-medium text-black hover:border-black focus:outline-none focus:ring-2 focus:ring-black dark:border-neutral-800 dark:bg-black dark:text-white dark:hover:border-white dark:focus:ring-white"
+                className="rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-sm font-medium text-neutral-900 hover:bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:bg-neutral-900 dark:focus:ring-neutral-100"
               >
                 Logout
               </button>
@@ -112,7 +112,7 @@ function AppLayout() {
         )}
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         <Outlet />
       </main>
     </div>
