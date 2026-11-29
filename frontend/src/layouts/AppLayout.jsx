@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
+import { isDesktop } from '../services/desktopUtils'
 import ThemeToggle from '../components/ThemeToggle'
-import SyncStatus from '../components/SyncStatus'
 
 const navItems = [
   { to: '/dashboard', label: 'Overview' },
@@ -17,6 +17,53 @@ function AppLayout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [online, setOnline] = useState(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  )
+
+  useEffect(() => {
+    const desktop = isDesktop()
+    let active = true
+    let unsubscribe = null
+
+    if (desktop && window.protrackerDesktop?.sync) {
+      window.protrackerDesktop.sync
+        .getStatus()
+        .then((next) => {
+          if (active && typeof next?.online === 'boolean') {
+            setOnline(next.online)
+          }
+        })
+        .catch(() => {})
+
+      unsubscribe = window.protrackerDesktop.sync.onStatusChange((next) => {
+        if (active && typeof next?.online === 'boolean') {
+          setOnline(next.online)
+        }
+      })
+    }
+
+    const handleOnline = () => {
+      setOnline(true)
+      if (desktop && window.protrackerDesktop?.sync?.runNow) {
+        window.protrackerDesktop.sync.runNow().catch(() => {})
+      }
+    }
+
+    const handleOffline = () => {
+      setOnline(false)
+    }
+
+    window.addEventListener('online', handleOnline)
+    window.addEventListener('offline', handleOffline)
+
+    return () => {
+      active = false
+      unsubscribe?.()
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener('offline', handleOffline)
+    }
+  }, [])
 
   const handleLogout = () => {
     logout()
@@ -30,16 +77,26 @@ function AppLayout() {
         : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100'
     }`
 
+  const logoutButtonClass =
+    'rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 dark:bg-red-600 dark:hover:bg-red-500 dark:focus:ring-red-500 dark:focus:ring-offset-neutral-950'
+
   return (
     <div className="min-h-screen bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
       <header className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="flex h-14 w-full items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-6">
             <Link
               to="/dashboard"
-              className="rounded-md px-1 text-base font-semibold tracking-tight text-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:text-neutral-100 dark:focus:ring-neutral-100"
+              className="flex items-center gap-2.5 rounded-md px-1 text-xl font-bold tracking-tight text-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:text-neutral-100 dark:focus:ring-neutral-100"
             >
-              ProTracker
+              <span
+                className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+                  online ? 'bg-emerald-500' : 'bg-red-500'
+                }`}
+                title={online ? 'Online' : 'Offline'}
+                aria-label={online ? 'Online' : 'Offline'}
+              />
+              <span>ProTracker</span>
             </Link>
 
             <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
@@ -61,7 +118,7 @@ function AppLayout() {
             <button
               type="button"
               onClick={handleLogout}
-              className="rounded-md border border-neutral-200 bg-red-300 px-3 py-1.5 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-50 focus:outline-none focus:ring-1 focus:ring-neutral-900 dark:border-neutral-800  dark:text-neutral-100 dark:hover:bg-neutral-900 dark:focus:ring-neutral-100"
+              className={logoutButtonClass}
             >
               Logout
             </button>
@@ -104,7 +161,7 @@ function AppLayout() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-sm font-medium text-neutral-900 hover:bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:bg-neutral-900 dark:focus:ring-neutral-100"
+                className={logoutButtonClass}
               >
                 Logout
               </button>
@@ -112,8 +169,6 @@ function AppLayout() {
           </div>
         )}
       </header>
-
-      <SyncStatus />
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         <Outlet />

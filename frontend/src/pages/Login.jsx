@@ -15,13 +15,6 @@ const animations = `
   @media (prefers-reduced-motion: reduce) { .ghost-float, .card-shake { animation: none; } }
 `
 
-const purposePoints = [
-  'Track courses across YouTube, Udemy, Coursera, and custom sources in one place.',
-  'Import YouTube playlists and calculate progress automatically from completed lessons.',
-  'Log daily learning sessions to keep a consistent study routine.',
-  'Set course completion and daily minute goals that update from your activity.',
-]
-
 function Ghost({ mode, sad }) {
   const ghostRef = useRef(null)
   const [look, setLook] = useState({ x: 0, y: 0 })
@@ -157,23 +150,15 @@ function Login() {
       <div className="flex flex-col justify-center bg-black px-6 py-12 text-white sm:px-12 lg:px-16">
         <div className="mx-auto w-full max-w-md space-y-8">
           <img
-            src="/logo.jpg"
+            src={`${import.meta.env.BASE_URL}logo.jpg`}
             alt="ProTracker Learning Progress"
             className="w-56 sm:w-64"
           />
 
-          <div className="space-y-3 border-t border-neutral-800 pt-6">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-neutral-400">
-              Why ProTracker
-            </h2>
-            <ul className="space-y-3 text-sm leading-relaxed text-neutral-300">
-              {purposePoints.map((point) => (
-                <li key={point} className="flex items-start gap-2.5">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-white" aria-hidden="true" />
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
+          <div className="border-t border-neutral-800 pt-6">
+            <p className="text-base leading-relaxed text-neutral-300">
+              Track courses, set learning goals, and monitor your progress—all in one place.
+            </p>
           </div>
         </div>
       </div>
