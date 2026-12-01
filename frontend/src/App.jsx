@@ -9,6 +9,9 @@ import CourseDetail from './pages/CourseDetail'
 import Progress from './pages/Progress'
 import LearningSessions from './pages/LearningSessions'
 import Goals from './pages/Goals'
+import Projects from './pages/Projects'
+import ProjectDetail from './pages/ProjectDetail'
+import Internships from './pages/Internships'
 import Account from './pages/Account'
 import NotFound from './pages/NotFound'
 
@@ -78,6 +81,9 @@ function App() {
           <Route path="/progress" element={<Progress />} />
           <Route path="/sessions" element={<LearningSessions />} />
           <Route path="/goals" element={<Goals />} />
+          <Route path="/projects" element={<Projects />} />
+          <Route path="/projects/:id" element={<ProjectDetail />} />
+          <Route path="/internships" element={<Internships />} />
           <Route path="/account" element={<Account />} />
         </Route>
 

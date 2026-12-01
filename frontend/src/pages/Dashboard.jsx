@@ -15,6 +15,13 @@ const STATUS_LABELS = {
   completed: 'Completed',
 }
 
+const INTERNSHIP_STATUS_LABELS = {
+  applied: 'Applied',
+  interview_scheduled: 'Interview Scheduled',
+  selected: 'Selected',
+  rejected: 'Rejected',
+}
+
 function Dashboard() {
   const { user } = useAuth()
 
@@ -210,6 +217,140 @@ function Dashboard() {
               </Card>
             </div>
           )}
+
+          {/* Projects & Internships Summary */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <Card>
+              <CardHeader
+                title="Projects Summary"
+                action={
+                  <Link
+                    to="/projects"
+                    className="text-xs font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
+                  >
+                    View all
+                  </Link>
+                }
+              />
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-3 divide-x divide-neutral-200 dark:divide-neutral-800 rounded-md border border-neutral-200 dark:border-neutral-800">
+                  <div className="p-3">
+                    <p className="text-xs text-neutral-500">Total</p>
+                    <p className="mt-1 text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+                      {stats?.projects?.total_projects ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3">
+                    <p className="text-xs text-neutral-500">In Progress</p>
+                    <p className="mt-1 text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+                      {stats?.projects?.in_progress_projects ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3">
+                    <p className="text-xs text-neutral-500">Completed</p>
+                    <p className="mt-1 text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+                      {stats?.projects?.completed_projects ?? 0}
+                    </p>
+                  </div>
+                </div>
+
+                {(analytics?.recent_projects || []).length === 0 ? (
+                  <p className="text-sm text-neutral-500">No projects added yet.</p>
+                ) : (
+                  <ul className="space-y-3">
+                    {analytics.recent_projects.map((proj) => (
+                      <li key={proj.id} className="space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <Link
+                            to={`/projects/${proj.id}`}
+                            className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-100 hover:underline"
+                          >
+                            {proj.title}
+                          </Link>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <Badge tone={proj.status === 'completed' ? 'solid' : 'neutral'}>
+                              {STATUS_LABELS[proj.status] || proj.status}
+                            </Badge>
+                            <span className="w-8 text-right text-xs font-medium text-neutral-900 dark:text-neutral-100">
+                              {proj.progress}%
+                            </span>
+                          </div>
+                        </div>
+                        <ProgressBar value={proj.progress} label={`${proj.title} progress`} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader
+                title="Internships Summary"
+                action={
+                  <Link
+                    to="/internships"
+                    className="text-xs font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
+                  >
+                    View all
+                  </Link>
+                }
+              />
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-3 divide-x divide-neutral-200 dark:divide-neutral-800 rounded-md border border-neutral-200 dark:border-neutral-800">
+                  <div className="p-3">
+                    <p className="text-xs text-neutral-500">Total</p>
+                    <p className="mt-1 text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+                      {stats?.internships?.total_applications ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3">
+                    <p className="text-xs text-neutral-500">Interviews</p>
+                    <p className="mt-1 text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+                      {stats?.internships?.interview_scheduled ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3">
+                    <p className="text-xs text-neutral-500">Selected</p>
+                    <p className="mt-1 text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+                      {stats?.internships?.selected ?? 0}
+                    </p>
+                  </div>
+                </div>
+
+                {(analytics?.recent_internships || []).length === 0 ? (
+                  <p className="text-sm text-neutral-500">
+                    No internship applications added yet.
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-neutral-200 dark:divide-neutral-800">
+                    {analytics.recent_internships.map((app) => (
+                      <li
+                        key={app.id}
+                        className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                            {app.company_name}
+                          </p>
+                          <p className="truncate text-xs text-neutral-500">{app.role}</p>
+                        </div>
+                        <Badge
+                          tone={
+                            app.status === 'selected' || app.status === 'interview_scheduled'
+                              ? 'solid'
+                              : 'neutral'
+                          }
+                        >
+                          {INTERNSHIP_STATUS_LABELS[app.status] || app.status}
+                        </Badge>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+          </div>
         </>
       )}
     </div>

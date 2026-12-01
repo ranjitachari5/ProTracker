@@ -7,6 +7,8 @@ import ThemeToggle from '../components/ThemeToggle'
 const navItems = [
   { to: '/dashboard', label: 'Overview' },
   { to: '/courses', label: 'Courses' },
+  { to: '/projects', label: 'Projects' },
+  { to: '/internships', label: 'Internships' },
   { to: '/progress', label: 'Progress' },
   { to: '/sessions', label: 'Sessions' },
   { to: '/goals', label: 'Goals' },

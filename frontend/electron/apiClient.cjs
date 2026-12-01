@@ -1,21 +1,46 @@
 function createApiClient({ authStorage, fetchImpl = fetch }) {
-  async function request(endpoint, { method = 'GET', body, headers = {} } = {}) {
+  async function request(
+    endpoint,
+    { method = 'GET', body, params, headers = {}, responseType = 'json' } = {}
+  ) {
     const ctx = authStorage.getAuthorizedContext()
     const baseUrl = ctx.apiBaseUrl.replace(/\/+$/, '')
-    const url = `${baseUrl}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`
+    let url = `${baseUrl}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`
 
-    const makeHeaders = (token) => ({
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-      ...headers,
-    })
+    if (params && typeof params === 'object') {
+      const searchParams = new URLSearchParams()
+      for (const [key, val] of Object.entries(params)) {
+        if (val !== undefined && val !== null && val !== '') {
+          searchParams.append(key, String(val))
+        }
+      }
+      const qs = searchParams.toString()
+      if (qs) {
+        url += (url.includes('?') ? '&' : '?') + qs
+      }
+    }
+
+    const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
+    const makeHeaders = (token) => {
+      const next = {
+        Authorization: `Bearer ${token}`,
+        ...headers,
+      }
+      if (!isFormData && !next['Content-Type']) {
+        next['Content-Type'] = 'application/json'
+      }
+      return next
+    }
+
+    const serializedBody =
+      body === undefined ? undefined : isFormData ? body : JSON.stringify(body)
 
     let response
     try {
       response = await fetchImpl(url, {
         method,
         headers: makeHeaders(ctx.access),
-        body: body !== undefined ? JSON.stringify(body) : undefined,
+        body: serializedBody,
       })
     } catch {
       const offlineErr = new Error(
@@ -52,7 +77,7 @@ function createApiClient({ authStorage, fetchImpl = fetch }) {
           response = await fetchImpl(url, {
             method,
             headers: makeHeaders(refreshData.access),
-            body: body !== undefined ? JSON.stringify(body) : undefined,
+            body: serializedBody,
           })
         } catch {
           const offlineErr = new Error(
@@ -77,6 +102,8 @@ function createApiClient({ authStorage, fetchImpl = fetch }) {
           detail = Array.isArray(errBody.detail)
             ? errBody.detail.join(' ')
             : String(errBody.detail)
+        } else if (errBody && typeof errBody === 'object') {
+          detail = JSON.stringify({ type: 'validation', errors: errBody })
         }
       } catch {
         // ignore non-JSON error body
@@ -89,7 +116,25 @@ function createApiClient({ authStorage, fetchImpl = fetch }) {
     if (response.status === 204) {
       return null
     }
+    if (responseType === 'binary') {
+      const arrayBuf = await response.arrayBuffer()
+      return new Uint8Array(arrayBuf)
+    }
     return response.json()
+  }
+
+  async function requestMultipart(endpoint, { method = 'POST', fields = {}, file = null } = {}) {
+    const formData = new FormData()
+    for (const [key, value] of Object.entries(fields || {})) {
+      if (value !== undefined && value !== null) {
+        formData.append(key, String(value))
+      }
+    }
+    if (file && file.bytes) {
+      const blob = new Blob([file.bytes], { type: file.type || 'application/pdf' })
+      formData.append('resume', blob, file.name || 'resume.pdf')
+    }
+    return request(endpoint, { method, body: formData })
   }
 
   async function importYouTubeLessons({
@@ -144,7 +189,7 @@ function createApiClient({ authStorage, fetchImpl = fetch }) {
     }
   }
 
-  return { request, importYouTubeLessons }
+  return { request, requestMultipart, importYouTubeLessons }
 }
 
 module.exports = { createApiClient }

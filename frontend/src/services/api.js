@@ -56,7 +56,9 @@ api.interceptors.response.use(
       if (!refreshToken) {
         clearTokens()
         delete api.defaults.headers.common.Authorization
-        window.dispatchEvent(new CustomEvent('auth:logout'))
+        if (!window.protrackerDesktop?.isDesktop) {
+          window.dispatchEvent(new CustomEvent('auth:logout'))
+        }
         return Promise.reject(error)
       }
 
@@ -87,7 +89,9 @@ api.interceptors.response.use(
         processQueue(refreshError, null)
         clearTokens()
         delete api.defaults.headers.common.Authorization
-        window.dispatchEvent(new CustomEvent('auth:logout'))
+        if (!window.protrackerDesktop?.isDesktop) {
+          window.dispatchEvent(new CustomEvent('auth:logout'))
+        }
         return Promise.reject(refreshError)
       } finally {
         isRefreshing = false

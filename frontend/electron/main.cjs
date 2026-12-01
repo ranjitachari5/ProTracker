@@ -1,4 +1,6 @@
-const { app, BrowserWindow, ipcMain, net, safeStorage, session, shell, Menu } = require('electron')
+const { app, BrowserWindow, dialog, ipcMain, net, safeStorage, session, shell, Menu } = require('electron')
+const { execFile, spawn } = require('node:child_process')
+const fs = require('node:fs')
 const path = require('node:path')
 const { openDatabase } = require('./database.cjs')
 const { createAuthStorage } = require('./authStorage.cjs')
@@ -194,6 +196,235 @@ ipcMain.handle('auth:google-desktop-login', async (_event, payload = {}) => {
     syncEngine,
     isOnlineFn: () => net.isOnline(),
   })
+})
+
+ipcMain.handle('projects:pick-directory', async () => {
+  const result = await dialog.showOpenDialog(mainWindow, {
+    properties: ['openDirectory'],
+  })
+  if (result.canceled || !result.filePaths?.length) {
+    return { canceled: true, path: '' }
+  }
+  const selectedPath = result.filePaths[0]
+  let remoteUrl = ''
+  try {
+    const gitConfigPath = path.join(selectedPath, '.git', 'config')
+    if (fs.existsSync(gitConfigPath)) {
+      const content = fs.readFileSync(gitConfigPath, 'utf8')
+      const match = content.match(/\[remote\s+"origin"\][\s\S]*?url\s*=\s*(.+)/)
+      if (match?.[1]) {
+        const raw = match[1].trim()
+        if (raw.startsWith('git@github.com:')) {
+          remoteUrl = `https://github.com/${raw.slice('git@github.com:'.length).replace(/\.git$/, '')}`
+        } else if (raw.startsWith('https://github.com/') || raw.startsWith('http://github.com/')) {
+          remoteUrl = raw.replace(/\.git$/, '')
+        }
+      }
+    }
+  } catch {
+    remoteUrl = ''
+  }
+  return { canceled: false, path: selectedPath, remoteUrl }
+})
+
+ipcMain.handle('projects:open-in-vscode', async (_event, localPath) => {
+  const target = String(localPath || '').trim()
+  if (!target || !fs.existsSync(target) || !fs.statSync(target).isDirectory()) {
+    throw new Error('Selected project directory does not exist on this computer.')
+  }
+
+  return new Promise((resolve, reject) => {
+    const command = process.platform === 'win32' ? 'code.cmd' : 'code'
+    const child = spawn(command, [target], {
+      detached: true,
+      stdio: 'ignore',
+      shell: process.platform === 'win32',
+    })
+    child.on('error', () => {
+      const fileUri = `vscode://file/${encodeURI(target.replace(/\\/g, '/'))}`
+      shell.openExternal(fileUri).then(() => resolve({ ok: true })).catch(() => {
+        reject(new Error('Could not launch VS Code. Make sure VS Code is installed.'))
+      })
+    })
+    child.unref()
+    resolve({ ok: true })
+  })
+})
+
+ipcMain.handle('projects:init-git-repo', async (_event, localPath) => {
+  const target = String(localPath || '').trim()
+  if (!target || !fs.existsSync(target) || !fs.statSync(target).isDirectory()) {
+    throw new Error('Selected project directory does not exist on this computer.')
+  }
+  if (fs.existsSync(path.join(target, '.git'))) {
+    return { initialized: false, message: 'Git repository already exists in this folder.' }
+  }
+  return new Promise((resolve, reject) => {
+    execFile('git', ['init'], { cwd: target }, (err) => {
+      if (err) {
+        reject(new Error('Failed to run git init. Ensure Git is installed on this computer.'))
+        return
+      }
+      resolve({ initialized: true, message: 'Initialized empty Git repository.' })
+    })
+  })
+})
+
+// Projects API proxy (main-process JWT + refresh)
+ipcMain.handle('projects:list', async (_event, params) => {
+  requireInitialized()
+  return apiClient.request('/projects/', { method: 'GET', params })
+})
+
+ipcMain.handle('projects:get', async (_event, id) => {
+  requireInitialized()
+  return apiClient.request(`/projects/${id}/`, { method: 'GET' })
+})
+
+ipcMain.handle('projects:create', async (_event, data) => {
+  requireInitialized()
+  return apiClient.request('/projects/', { method: 'POST', body: data })
+})
+
+ipcMain.handle('projects:patch', async (_event, id, data) => {
+  requireInitialized()
+  return apiClient.request(`/projects/${id}/`, { method: 'PATCH', body: data })
+})
+
+ipcMain.handle('projects:delete', async (_event, id) => {
+  requireInitialized()
+  return apiClient.request(`/projects/${id}/`, { method: 'DELETE' })
+})
+
+ipcMain.handle('projects:detect-technologies', async (_event, githubUrl) => {
+  requireInitialized()
+  return apiClient.request('/projects/detect-technologies/', {
+    method: 'POST',
+    body: { github_url: githubUrl },
+  })
+})
+
+// Internships API proxy (main-process JWT + refresh; PDFs stored locally only)
+function getLocalResumeDir(ownerUserId) {
+  const safeUser = String(ownerUserId).replace(/[^A-Za-z0-9_-]/g, '_')
+  return path.join(app.getPath('userData'), 'resumes', `user_${safeUser}`)
+}
+
+function readResumeManifest(dirPath) {
+  const manifestPath = path.join(dirPath, 'manifest.json')
+  if (!fs.existsSync(manifestPath)) return {}
+  try {
+    return JSON.parse(fs.readFileSync(manifestPath, 'utf8')) || {}
+  } catch {
+    return {}
+  }
+}
+
+function writeResumeManifest(dirPath, manifest) {
+  fs.mkdirSync(dirPath, { recursive: true })
+  fs.writeFileSync(path.join(dirPath, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf8')
+}
+
+ipcMain.handle('internships:list', async (_event, params) => {
+  requireInitialized()
+  return apiClient.request('/internships/', { method: 'GET', params })
+})
+
+ipcMain.handle('internships:get', async (_event, id) => {
+  requireInitialized()
+  return apiClient.request(`/internships/${id}/`, { method: 'GET' })
+})
+
+ipcMain.handle('internships:create', async (_event, payload) => {
+  requireInitialized()
+  return apiClient.request('/internships/', { method: 'POST', body: payload })
+})
+
+ipcMain.handle('internships:patch', async (_event, id, payload) => {
+  requireInitialized()
+  return apiClient.request(`/internships/${id}/`, { method: 'PATCH', body: payload })
+})
+
+ipcMain.handle('internships:delete', async (_event, id) => {
+  requireInitialized()
+  return apiClient.request(`/internships/${id}/`, { method: 'DELETE' })
+})
+
+ipcMain.handle('internships:save-local-resume', async (_event, { internshipId, name, bytes }) => {
+  requireInitialized()
+  const ownerUserId = authStorage.getActiveUserLocalId()
+  const key = String(internshipId || '').trim()
+  if (!key) throw new Error('Internship ID is required to save resume.')
+
+  const fileName = path.basename(String(name || 'resume.pdf'))
+  if (!fileName.toLowerCase().endsWith('.pdf')) {
+    throw new Error('Only PDF files (.pdf) are allowed.')
+  }
+
+  const buffer = Buffer.from(bytes || [])
+  if (buffer.length > 5 * 1024 * 1024) {
+    throw new Error('Resume file size must not exceed 5 MB.')
+  }
+  if (buffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
+    throw new Error('Uploaded file is not a valid PDF document.')
+  }
+
+  const dirPath = getLocalResumeDir(ownerUserId)
+  fs.mkdirSync(dirPath, { recursive: true })
+  const destPath = path.join(dirPath, `${key}.pdf`)
+  fs.writeFileSync(destPath, buffer)
+
+  const manifest = readResumeManifest(dirPath)
+  manifest[key] = { resume_filename: fileName }
+  writeResumeManifest(dirPath, manifest)
+
+  return { has_resume: true, resume_filename: fileName }
+})
+
+ipcMain.handle('internships:get-local-resumes', async () => {
+  requireInitialized()
+  const ownerUserId = authStorage.getActiveUserLocalId()
+  const dirPath = getLocalResumeDir(ownerUserId)
+  const manifest = readResumeManifest(dirPath)
+  const result = {}
+  for (const [key, entry] of Object.entries(manifest)) {
+    if (fs.existsSync(path.join(dirPath, `${key}.pdf`))) {
+      result[key] = {
+        has_resume: true,
+        resume_filename: entry?.resume_filename || 'resume.pdf',
+      }
+    }
+  }
+  return result
+})
+
+ipcMain.handle('internships:read-local-resume', async (_event, internshipId) => {
+  requireInitialized()
+  const ownerUserId = authStorage.getActiveUserLocalId()
+  const key = String(internshipId || '').trim()
+  const dirPath = getLocalResumeDir(ownerUserId)
+  const filePath = path.join(dirPath, `${key}.pdf`)
+  if (!fs.existsSync(filePath)) {
+    throw new Error('No local resume found for this application.')
+  }
+  return new Uint8Array(fs.readFileSync(filePath))
+})
+
+ipcMain.handle('internships:delete-local-resume', async (_event, internshipId) => {
+  requireInitialized()
+  const ownerUserId = authStorage.getActiveUserLocalId()
+  const key = String(internshipId || '').trim()
+  const dirPath = getLocalResumeDir(ownerUserId)
+  const filePath = path.join(dirPath, `${key}.pdf`)
+  if (fs.existsSync(filePath)) {
+    fs.unlinkSync(filePath)
+  }
+  const manifest = readResumeManifest(dirPath)
+  if (manifest[key]) {
+    delete manifest[key]
+    writeResumeManifest(dirPath, manifest)
+  }
+  return { deleted: true }
 })
 
 // Course IPC handlers (all scoped to authenticated local user)

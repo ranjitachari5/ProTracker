@@ -44,6 +44,31 @@ contextBridge.exposeInMainWorld('protrackerDesktop', {
       ipcRenderer.invoke('integrations:youtube-import', courseId, url),
   },
 
+  projects: {
+    list: (params) => ipcRenderer.invoke('projects:list', params),
+    get: (id) => ipcRenderer.invoke('projects:get', id),
+    create: (data) => ipcRenderer.invoke('projects:create', data),
+    patch: (id, data) => ipcRenderer.invoke('projects:patch', id, data),
+    remove: (id) => ipcRenderer.invoke('projects:delete', id),
+    detectTechnologies: (githubUrl) =>
+      ipcRenderer.invoke('projects:detect-technologies', githubUrl),
+    pickDirectory: () => ipcRenderer.invoke('projects:pick-directory'),
+    openInVsCode: (localPath) => ipcRenderer.invoke('projects:open-in-vscode', localPath),
+    initGitRepo: (localPath) => ipcRenderer.invoke('projects:init-git-repo', localPath),
+  },
+
+  internships: {
+    list: (params) => ipcRenderer.invoke('internships:list', params),
+    get: (id) => ipcRenderer.invoke('internships:get', id),
+    create: (payload) => ipcRenderer.invoke('internships:create', payload),
+    patch: (id, payload) => ipcRenderer.invoke('internships:patch', id, payload),
+    remove: (id) => ipcRenderer.invoke('internships:delete', id),
+    saveLocalResume: (payload) => ipcRenderer.invoke('internships:save-local-resume', payload),
+    getLocalResumes: () => ipcRenderer.invoke('internships:get-local-resumes'),
+    readLocalResume: (id) => ipcRenderer.invoke('internships:read-local-resume', id),
+    deleteLocalResume: (id) => ipcRenderer.invoke('internships:delete-local-resume', id),
+  },
+
   goals: {
     list: (params) => ipcRenderer.invoke('goals:list', params),
     get: (id) => ipcRenderer.invoke('goals:get', id),
