@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('protrackerDesktop', {
     validateSession: () => ipcRenderer.invoke('auth:validate-session'),
     logout: () => ipcRenderer.invoke('auth:logout'),
     googleDesktopLogin: (payload) => ipcRenderer.invoke('auth:google-desktop-login', payload),
+    acceptConsent: () => ipcRenderer.invoke('auth:accept-consent'),
   },
 
   courses: {

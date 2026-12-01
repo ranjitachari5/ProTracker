@@ -1,6 +1,5 @@
 import api from './api'
-
-const isDesktop = () => Boolean(window.protrackerDesktop?.isDesktop)
+import { isDesktop, runDesktop } from './desktopUtils'
 
 // Login with username and password
 export const loginUser = async (credentials) => {
@@ -35,6 +34,9 @@ export const refreshAccessToken = async (refresh) => {
 
 // Accept updated Terms & Conditions and Privacy Policy
 export const acceptLegalConsent = async () => {
+  if (isDesktop() && window.protrackerDesktop?.auth?.acceptConsent) {
+    return runDesktop(window.protrackerDesktop.auth.acceptConsent())
+  }
   const response = await api.post('/auth/consent/', {
     terms_accepted: true,
     privacy_accepted: true,

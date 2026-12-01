@@ -246,6 +246,14 @@ ipcMain.handle('auth:logout', () => {
   return authStorage.logout()
 })
 
+ipcMain.handle('auth:accept-consent', async () => {
+  requireInitialized()
+  return apiClient.request('/auth/consent/', {
+    method: 'POST',
+    body: { terms_accepted: true, privacy_accepted: true },
+  })
+})
+
 ipcMain.handle('auth:google-desktop-login', async (_event, payload = {}) => {
   requireInitialized()
   return startDesktopGoogleLogin({

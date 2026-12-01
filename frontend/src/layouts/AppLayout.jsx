@@ -21,6 +21,7 @@ function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [consentDismissed, setConsentDismissed] = useState(false)
   const [acceptingConsent, setAcceptingConsent] = useState(false)
+  const [consentError, setConsentError] = useState('')
   const [updateInfo, setUpdateInfo] = useState(null)
   const [updateDismissed, setUpdateDismissed] = useState(false)
   const [online, setOnline] = useState(() =>
@@ -232,8 +233,14 @@ function AppLayout() {
                 disabled={acceptingConsent}
                 onClick={async () => {
                   setAcceptingConsent(true)
+                  setConsentError('')
                   try {
                     await acceptConsent()
+                    setConsentDismissed(true)
+                  } catch (err) {
+                    setConsentError(
+                      err?.message || 'Unable to save consent right now. Try again when online.'
+                    )
                   } finally {
                     setAcceptingConsent(false)
                   }
@@ -250,6 +257,11 @@ function AppLayout() {
                 Later
               </button>
             </div>
+            {consentError && (
+              <p className="w-full text-xs text-red-600 dark:text-red-400">
+                {consentError}
+              </p>
+            )}
           </div>
         )}
         <Outlet />
