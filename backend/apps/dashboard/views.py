@@ -7,7 +7,9 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
 from apps.courses.models import Course
+from apps.internships.models import Internship
 from apps.progress.models import Progress
+from apps.projects.models import Project
 
 
 class DashboardStatsView(APIView):
@@ -36,6 +38,28 @@ class DashboardStatsView(APIView):
         stats["overall_progress"] = round(
             stats["overall_progress"] or 0
         )
+
+        project_stats = Project.objects.filter(user=request.user).aggregate(
+            total_projects=Count("id"),
+            not_started_projects=Count("id", filter=Q(status="not_started")),
+            in_progress_projects=Count("id", filter=Q(status="in_progress")),
+            completed_projects=Count("id", filter=Q(status="completed")),
+            overall_progress=Avg("progress"),
+        )
+        project_stats["overall_progress"] = round(
+            project_stats["overall_progress"] or 0
+        )
+
+        internship_stats = Internship.objects.filter(user=request.user).aggregate(
+            total_applications=Count("id"),
+            applied=Count("id", filter=Q(status="applied")),
+            interview_scheduled=Count("id", filter=Q(status="interview_scheduled")),
+            selected=Count("id", filter=Q(status="selected")),
+            rejected=Count("id", filter=Q(status="rejected")),
+        )
+
+        stats["projects"] = project_stats
+        stats["internships"] = internship_stats
 
         return Response(stats)
 
@@ -84,9 +108,39 @@ class CourseAnalyticsView(APIView):
             average=Avg("progress")
         )["average"] or 0
 
+        recent_projects = list(
+            Project.objects.filter(user=request.user)
+            .values(
+                "id",
+                "title",
+                "status",
+                "progress",
+                "technologies",
+                "github_url",
+                "live_url",
+                "updated_at",
+            )
+            .order_by("-updated_at")[:5]
+        )
+
+        recent_internships = list(
+            Internship.objects.filter(user=request.user)
+            .values(
+                "id",
+                "company_name",
+                "role",
+                "status",
+                "company_website",
+                "updated_at",
+            )
+            .order_by("-updated_at")[:5]
+        )
+
         return Response({
             "distribution": distribution,
             "course_progress": course_progress,
             "history": history,
             "overall_progress": round(overall_progress),
+            "recent_projects": recent_projects,
+            "recent_internships": recent_internships,
         })

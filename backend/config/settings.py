@@ -99,6 +99,8 @@ INSTALLED_APPS = [
     "apps.progress.apps.ProgressConfig",
     "apps.dashboard.apps.DashboardConfig",
     "apps.goals.apps.GoalsConfig",
+    "apps.projects.apps.ProjectsConfig",
+    "apps.internships.apps.InternshipsConfig",
 
     # Third-party apps
     "rest_framework",
@@ -233,6 +235,7 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+MEDIA_ROOT = BASE_DIR / "media"
 
 STORAGES = {
     "default": {
@@ -292,6 +295,7 @@ REST_FRAMEWORK = {
 # --------------------------------------------------
 
 YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "").strip()
+GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "").strip()
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
 GOOGLE_DESKTOP_CLIENT_ID = os.getenv("GOOGLE_DESKTOP_CLIENT_ID", "").strip()
 GOOGLE_DESKTOP_CLIENT_SECRET = os.getenv("GOOGLE_DESKTOP_CLIENT_SECRET", "").strip()
