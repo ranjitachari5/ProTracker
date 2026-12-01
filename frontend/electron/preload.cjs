@@ -8,6 +8,8 @@ contextBridge.exposeInMainWorld('protrackerDesktop', {
 
   openExternal: (url) => ipcRenderer.invoke('app:open-external', url),
 
+  checkForUpdates: () => ipcRenderer.invoke('app:check-for-updates'),
+
   database: {
     getStatus: () => ipcRenderer.invoke('database:get-status'),
   },

@@ -159,12 +159,23 @@ function Projects() {
     }
   }
 
-  const handleOpenVsCode = async (localPath) => {
-    if (!desktop || !localPath || !window.protrackerDesktop?.projects?.openInVsCode) {
+  const handleOpenVsCode = async (project) => {
+    if (!desktop || !window.protrackerDesktop?.projects) {
       return
     }
     try {
-      await window.protrackerDesktop.projects.openInVsCode(localPath)
+      let targetPath = project.local_path
+      if (!targetPath) {
+        const picked = await window.protrackerDesktop.projects.pickDirectory()
+        if (picked?.canceled || !picked?.path) return
+        targetPath = picked.path
+        const updated = await patchProject(project.id, { local_path: targetPath })
+        setProjects((prev) =>
+          prev.map((item) => (item.id === project.id ? updated : item))
+        )
+        setNotice('Project folder linked.')
+      }
+      await window.protrackerDesktop.projects.openInVsCode(targetPath)
     } catch (err) {
       setError(err?.message || 'Unable to open project in VS Code.')
     }
@@ -423,13 +434,13 @@ function Projects() {
                       Live Project
                     </a>
                   )}
-                  {desktop && project.local_path && (
+                  {desktop && (
                     <Button
                       size="sm"
                       variant="secondary"
-                      onClick={() => handleOpenVsCode(project.local_path)}
+                      onClick={() => handleOpenVsCode(project)}
                     >
-                      Open in VS Code
+                      {project.local_path ? 'Open in VS Code' : 'Link Folder & Open in VS Code'}
                     </Button>
                   )}
                 </div>

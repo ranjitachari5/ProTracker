@@ -139,9 +139,18 @@ function ProjectDetail() {
   }
 
   const handleOpenVsCode = async () => {
-    if (!desktop || !project?.local_path) return
+    if (!desktop || !window.protrackerDesktop?.projects) return
     try {
-      await window.protrackerDesktop.projects.openInVsCode(project.local_path)
+      let targetPath = project?.local_path
+      if (!targetPath) {
+        const picked = await window.protrackerDesktop.projects.pickDirectory()
+        if (picked?.canceled || !picked?.path) return
+        targetPath = picked.path
+        const updated = await patchProject(project.id, { local_path: targetPath })
+        setProject(updated)
+        setNotice('Project folder linked.')
+      }
+      await window.protrackerDesktop.projects.openInVsCode(targetPath)
     } catch (err) {
       setError(err?.message || 'Could not launch VS Code.')
     }
@@ -376,14 +385,16 @@ function ProjectDetail() {
                       Open Live Deployment
                     </a>
                   )}
-                  {desktop && project.local_path && (
+                  {desktop && (
                     <>
                       <Button size="sm" variant="secondary" onClick={handleOpenVsCode}>
-                        Open in VS Code
+                        {project.local_path ? 'Open in VS Code' : 'Link Folder & Open in VS Code'}
                       </Button>
-                      <Button size="sm" variant="secondary" onClick={handleInitGit}>
-                        Initialize Git Repo
-                      </Button>
+                      {project.local_path && (
+                        <Button size="sm" variant="secondary" onClick={handleInitGit}>
+                          Initialize Git Repo
+                        </Button>
+                      )}
                     </>
                   )}
                 </div>

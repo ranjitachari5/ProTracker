@@ -138,6 +138,69 @@ ipcMain.handle('app:open-external', async (_event, url) => {
   return true
 })
 
+function compareSemver(a, b) {
+  const parse = (v) =>
+    String(v || '0')
+      .trim()
+      .replace(/^v/i, '')
+      .split('-')[0]
+      .split('.')
+      .map((n) => parseInt(n, 10) || 0)
+
+  const partsA = parse(a)
+  const partsB = parse(b)
+  const len = Math.max(partsA.length, partsB.length, 3)
+  for (let i = 0; i < len; i += 1) {
+    const numA = partsA[i] || 0
+    const numB = partsB[i] || 0
+    if (numA > numB) return 1
+    if (numA < numB) return -1
+  }
+  return 0
+}
+
+ipcMain.handle('app:check-for-updates', async () => {
+  const currentVersion = app.getVersion()
+  if (!net.isOnline()) {
+    return { updateAvailable: false, currentVersion, offline: true }
+  }
+
+  try {
+    const response = await fetch(
+      'https://api.github.com/repos/ranjitachari5/ProTracker/releases/latest',
+      {
+        headers: {
+          Accept: 'application/vnd.github+json',
+          'User-Agent': 'ProTracker-Desktop',
+        },
+        signal: AbortSignal.timeout(8000),
+      }
+    )
+    if (!response.ok) {
+      return { updateAvailable: false, currentVersion }
+    }
+    const release = await response.json()
+    const latestVersion = String(release?.tag_name || '')
+      .trim()
+      .replace(/^v/i, '')
+    if (!latestVersion) {
+      return { updateAvailable: false, currentVersion }
+    }
+
+    return {
+      updateAvailable: compareSemver(latestVersion, currentVersion) > 0,
+      currentVersion,
+      latestVersion,
+      releaseName: release?.name || `v${latestVersion}`,
+      releaseUrl:
+        release?.html_url ||
+        'https://github.com/ranjitachari5/ProTracker/releases/latest',
+    }
+  } catch {
+    return { updateAvailable: false, currentVersion }
+  }
+})
+
 ipcMain.handle('database:get-status', () => {
   if (!database || database.open === false) {
     throw new Error('Local database is not available')

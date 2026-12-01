@@ -21,6 +21,8 @@ function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [consentDismissed, setConsentDismissed] = useState(false)
   const [acceptingConsent, setAcceptingConsent] = useState(false)
+  const [updateInfo, setUpdateInfo] = useState(null)
+  const [updateDismissed, setUpdateDismissed] = useState(false)
   const [online, setOnline] = useState(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true
   )
@@ -45,6 +47,17 @@ function AppLayout() {
           setOnline(next.online)
         }
       })
+
+      if (window.protrackerDesktop.checkForUpdates) {
+        window.protrackerDesktop
+          .checkForUpdates()
+          .then((res) => {
+            if (active && res?.updateAvailable) {
+              setUpdateInfo(res)
+            }
+          })
+          .catch(() => {})
+      }
     }
 
     const handleOnline = () => {
@@ -175,6 +188,30 @@ function AppLayout() {
       </header>
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        {updateInfo?.updateAvailable && !updateDismissed && (
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-md border border-blue-200 bg-blue-50 px-4 py-3 text-sm dark:border-blue-900 dark:bg-blue-950/40">
+            <p className="text-blue-900 dark:text-blue-200">
+              A new version of ProTracker (<strong>v{updateInfo.latestVersion}</strong>) is
+              available. You are currently on v{updateInfo.currentVersion}.
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => window.protrackerDesktop?.openExternal?.(updateInfo.releaseUrl)}
+                className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
+              >
+                Download Update
+              </button>
+              <button
+                type="button"
+                onClick={() => setUpdateDismissed(true)}
+                className="rounded-md px-2 py-1.5 text-xs font-medium text-blue-700 hover:text-blue-900 dark:text-blue-300 dark:hover:text-blue-100"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
         {user?.consent_status?.needs_renewed_consent && !consentDismissed && (
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-md border border-neutral-300 bg-neutral-50 px-4 py-3 text-sm dark:border-neutral-700 dark:bg-neutral-900">
             <p className="text-neutral-700 dark:text-neutral-300">
