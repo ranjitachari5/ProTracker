@@ -13,6 +13,8 @@ import Projects from './pages/Projects'
 import ProjectDetail from './pages/ProjectDetail'
 import Internships from './pages/Internships'
 import Account from './pages/Account'
+import Terms from './pages/Terms'
+import Privacy from './pages/Privacy'
 import NotFound from './pages/NotFound'
 
 function ProtectedRoute({ children }) {
@@ -67,6 +69,9 @@ function App() {
             </GuestRoute>
           }
         />
+
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy" element={<Privacy />} />
 
         <Route
           element={

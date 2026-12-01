@@ -32,3 +32,12 @@ export const refreshAccessToken = async (refresh) => {
   const response = await api.post('/auth/refresh/', { refresh })
   return response.data
 }
+
+// Accept updated Terms & Conditions and Privacy Policy
+export const acceptLegalConsent = async () => {
+  const response = await api.post('/auth/consent/', {
+    terms_accepted: true,
+    privacy_accepted: true,
+  })
+  return response.data
+}

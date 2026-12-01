@@ -16,9 +16,11 @@ const navItems = [
 ]
 
 function AppLayout() {
-  const { user, logout } = useAuth()
+  const { user, logout, acceptConsent } = useAuth()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [consentDismissed, setConsentDismissed] = useState(false)
+  const [acceptingConsent, setAcceptingConsent] = useState(false)
   const [online, setOnline] = useState(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true
   )
@@ -173,6 +175,46 @@ function AppLayout() {
       </header>
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        {user?.consent_status?.needs_renewed_consent && !consentDismissed && (
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-md border border-neutral-300 bg-neutral-50 px-4 py-3 text-sm dark:border-neutral-700 dark:bg-neutral-900">
+            <p className="text-neutral-700 dark:text-neutral-300">
+              Our{' '}
+              <Link to="/terms" className="font-medium underline underline-offset-4">
+                Terms &amp; Conditions
+              </Link>{' '}
+              and{' '}
+              <Link to="/privacy" className="font-medium underline underline-offset-4">
+                Privacy Policy
+              </Link>{' '}
+              have been updated (v{user.consent_status.terms_version} / v
+              {user.consent_status.privacy_version}). Please review and accept to record your consent.
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={acceptingConsent}
+                onClick={async () => {
+                  setAcceptingConsent(true)
+                  try {
+                    await acceptConsent()
+                  } finally {
+                    setAcceptingConsent(false)
+                  }
+                }}
+                className="rounded-md bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
+              >
+                {acceptingConsent ? 'Saving...' : 'I Agree'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConsentDismissed(true)}
+                className="rounded-md px-2 py-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
+              >
+                Later
+              </button>
+            </div>
+          </div>
+        )}
         <Outlet />
       </main>
     </div>

@@ -7,6 +7,7 @@ import {
   setTokens,
 } from '../services/tokenStorage'
 import {
+  acceptLegalConsent,
   loginUser,
   registerUser,
   getCurrentUser,
@@ -191,9 +192,24 @@ export function AuthProvider({ children }) {
     return data.user
   }
 
+  const acceptConsent = async () => {
+    const updatedUser = await acceptLegalConsent()
+    setUser(updatedUser)
+    return updatedUser
+  }
+
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, googleLogin, googleDesktopLogin, register, logout }}
+      value={{
+        user,
+        loading,
+        login,
+        googleLogin,
+        googleDesktopLogin,
+        register,
+        logout,
+        acceptConsent,
+      }}
     >
       {children}
     </AuthContext.Provider>

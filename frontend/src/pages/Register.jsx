@@ -15,6 +15,7 @@ function Register() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [acceptedConsent, setAcceptedConsent] = useState(false)
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
@@ -28,10 +29,18 @@ function Register() {
     if (!username.trim()) localErrors.username = 'Username is required.'
     if (!email.trim()) localErrors.email = 'Email is required.'
     if (!password) localErrors.password = 'Password is required.'
+    if (!acceptedConsent) {
+      localErrors.consent =
+        'You must read and agree to the Terms & Conditions and Privacy Policy.'
+    }
 
     if (Object.keys(localErrors).length > 0) {
       setFieldErrors(localErrors)
-      setError('Please fill in all required fields.')
+      setError(
+        !acceptedConsent && username.trim() && email.trim() && password
+          ? 'You must read and agree to the Terms & Conditions and Privacy Policy.'
+          : 'Please fill in all required fields.'
+      )
       return
     }
 
@@ -41,6 +50,8 @@ function Register() {
         username: username.trim(),
         email: email.trim(),
         password,
+        terms_accepted: acceptedConsent,
+        privacy_accepted: acceptedConsent,
       })
       navigate('/dashboard')
     } catch (err) {
@@ -134,9 +145,54 @@ function Register() {
             <FieldError message={fieldErrors.password} />
           </div>
 
+          <div>
+            <label className="flex items-start gap-2.5 text-sm text-neutral-700 dark:text-neutral-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={acceptedConsent}
+                onChange={(event) => {
+                  setAcceptedConsent(event.target.checked)
+                  if (event.target.checked) {
+                    setFieldErrors((prev) => ({ ...prev, consent: '' }))
+                  }
+                }}
+                className="mt-0.5 h-4 w-4 rounded border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100 focus:ring-2 focus:ring-neutral-900 dark:focus:ring-neutral-100"
+              />
+              <span>
+                I have read and agree to the{' '}
+                <Link
+                  to="/terms"
+                  className="font-medium text-neutral-900 dark:text-neutral-100 underline underline-offset-4 hover:text-neutral-700 dark:hover:text-neutral-300"
+                >
+                  Terms &amp; Conditions
+                </Link>{' '}
+                and{' '}
+                <Link
+                  to="/privacy"
+                  className="font-medium text-neutral-900 dark:text-neutral-100 underline underline-offset-4 hover:text-neutral-700 dark:hover:text-neutral-300"
+                >
+                  Privacy Policy
+                </Link>
+                .
+              </span>
+            </label>
+            <FieldError
+              message={
+                fieldErrors.consent ||
+                fieldErrors.terms_accepted ||
+                fieldErrors.privacy_accepted
+              }
+            />
+          </div>
+
           <ErrorAlert message={error} />
 
-          <Button type="submit" size="lg" className="w-full" disabled={submitting}>
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full"
+            disabled={submitting || !acceptedConsent}
+          >
             {submitting ? 'Creating account...' : 'Create Account'}
           </Button>
         </form>

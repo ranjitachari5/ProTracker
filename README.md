@@ -264,3 +264,24 @@ Add a license before permitting others to reuse, modify, or distribute this proj
 ---
 
 **Built to make consistent learning measurable.**
+
+
+## License
+
+ProTracker is licensed under the PolyForm Noncommercial
+License 1.0.0.
+
+You are welcome to:
+- Fork this repository.
+- Experiment with the source code.
+- Modify and improve the application.
+- Use it for personal and educational projects.
+- Share permitted noncommercial modifications.
+
+Commercial use, selling, or commercial redistribution
+requires prior written permission from the copyright
+holder.
+
+Copyright (c) 2026 Ranjit Kumar A.
+
+License: https://polyformproject.org/licenses/noncommercial/1.0.0

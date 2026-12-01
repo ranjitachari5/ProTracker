@@ -14,9 +14,12 @@ from .google_auth import (
     exchange_desktop_google_code,
     verify_google_id_token,
 )
+from .legal import PRIVACY_VERSION, TERMS_VERSION, get_current_legal_versions
+from .models import UserConsent
 from .serializers import (
     GoogleAuthSerializer,
     GoogleDesktopAuthSerializer,
+    LegalConsentAcceptSerializer,
     RegisterSerializer,
     UserSerializer,
 )
@@ -117,3 +120,27 @@ class GoogleDesktopLoginView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+
+
+class LegalVersionsView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        return Response(get_current_legal_versions(), status=status.HTTP_200_OK)
+
+
+class AcceptLegalConsentView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = LegalConsentAcceptSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        UserConsent.objects.create(
+            user=request.user,
+            terms_accepted=True,
+            privacy_accepted=True,
+            terms_version=TERMS_VERSION,
+            privacy_version=PRIVACY_VERSION,
+        )
+        return Response(UserSerializer(request.user).data, status=status.HTTP_200_OK)

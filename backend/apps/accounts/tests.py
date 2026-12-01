@@ -109,6 +109,7 @@ class GoogleAuthTests(TestCase):
         resp = self.client.post(self.url, {"credential": "bad-token"}, format="json")
         self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
 
+
     @patch("apps.accounts.google_auth.id_token.verify_oauth2_token")
     def test_google_network_failure_handled_gracefully(self, mock_verify):
         mock_verify.side_effect = RequestException("Network unreachable")
@@ -118,6 +119,7 @@ class GoogleAuthTests(TestCase):
     def test_missing_credential_rejected(self):
         resp = self.client.post(self.url, {}, format="json")
         self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+
 
 
 @override_settings(
@@ -184,6 +186,7 @@ class GoogleDesktopAuthTests(TestCase):
         )
         self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
 
+
     @patch("apps.accounts.google_auth.http_requests.post")
     def test_desktop_expired_or_reused_code_rejected(self, mock_post):
         mock_post.return_value.ok = False
@@ -203,6 +206,7 @@ class GoogleDesktopAuthTests(TestCase):
             format="json",
         )
         self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+
 
     @patch("apps.accounts.google_auth.http_requests.post")
     def test_desktop_network_interruption_returns_503(self, mock_post):
@@ -232,3 +236,103 @@ class GoogleDesktopAuthTests(TestCase):
             format="json",
         )
         self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+class LegalConsentTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.register_url = "/api/auth/register/"
+        self.login_url = "/api/auth/login/"
+        self.consent_url = "/api/auth/consent/"
+
+    def test_registration_without_consent_is_rejected(self):
+        resp_missing = self.client.post(
+            self.register_url,
+            {
+                "username": "noconsent_user",
+                "email": "noconsent@example.com",
+                "password": "StrongPassword123!",
+            },
+            format="json",
+        )
+        self.assertEqual(resp_missing.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(User.objects.filter(username="noconsent_user").exists())
+
+        resp_false = self.client.post(
+            self.register_url,
+            {
+                "username": "falseconsent_user",
+                "email": "falseconsent@example.com",
+                "password": "StrongPassword123!",
+                "terms_accepted": False,
+                "privacy_accepted": True,
+            },
+            format="json",
+        )
+        self.assertEqual(resp_false.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(User.objects.filter(username="falseconsent_user").exists())
+
+    def test_registration_with_both_consents_succeeds_and_records_versions_and_server_timestamp(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from .legal import PRIVACY_VERSION, TERMS_VERSION
+        from .models import UserConsent
+
+        spoofed_past = "2000-01-01T00:00:00Z"
+        before_req = timezone.now() - timedelta(seconds=5)
+
+        resp = self.client.post(
+            self.register_url,
+            {
+                "username": "consented_user",
+                "email": "consented@example.com",
+                "password": "StrongPassword123!",
+                "terms_accepted": True,
+                "privacy_accepted": True,
+                "accepted_at": spoofed_past,
+                "terms_version": "999.0",
+            },
+            format="json",
+        )
+        self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
+        user = User.objects.get(username="consented_user")
+        consent = UserConsent.objects.get(user=user)
+        self.assertTrue(consent.terms_accepted)
+        self.assertTrue(consent.privacy_accepted)
+        self.assertEqual(consent.terms_version, TERMS_VERSION)
+        self.assertEqual(consent.privacy_version, PRIVACY_VERSION)
+        self.assertGreaterEqual(consent.accepted_at, before_req)
+        self.assertFalse(
+            resp.data["user"]["consent_status"]["needs_renewed_consent"]
+        )
+
+    def test_renewed_consent_and_existing_login_unaffected(self):
+        from .models import UserConsent
+
+        user = User.objects.create_user(
+            username="legacy_user",
+            email="legacy@example.com",
+            password="StrongPassword123!",
+        )
+        login_resp = self.client.post(
+            self.login_url,
+            {"username": "legacy_user", "password": "StrongPassword123!"},
+            format="json",
+        )
+        self.assertEqual(login_resp.status_code, status.HTTP_200_OK)
+        self.assertIn("access", login_resp.data)
+
+        self.client.force_authenticate(user=user)
+        me_resp = self.client.get("/api/auth/me/")
+        self.assertEqual(me_resp.status_code, status.HTTP_200_OK)
+        self.assertTrue(me_resp.data["consent_status"]["needs_renewed_consent"])
+
+        renew_resp = self.client.post(
+            self.consent_url,
+            {"terms_accepted": True, "privacy_accepted": True},
+            format="json",
+        )
+        self.assertEqual(renew_resp.status_code, status.HTTP_200_OK)
+        self.assertFalse(renew_resp.data["consent_status"]["needs_renewed_consent"])
+        self.assertEqual(UserConsent.objects.filter(user=user).count(), 1)
+

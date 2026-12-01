@@ -6,6 +6,8 @@ from .views import (
     CurrentUserView,
     GoogleLoginView,
     GoogleDesktopLoginView,
+    LegalVersionsView,
+    AcceptLegalConsentView,
 )
 
 urlpatterns = [
@@ -19,4 +21,6 @@ urlpatterns = [
         GoogleDesktopLoginView.as_view(),
         name="google_desktop_login",
     ),
+    path("legal/", LegalVersionsView.as_view(), name="legal_versions"),
+    path("consent/", AcceptLegalConsentView.as_view(), name="accept_legal_consent"),
 ]
