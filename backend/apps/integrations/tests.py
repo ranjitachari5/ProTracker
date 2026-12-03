@@ -98,3 +98,28 @@ class YouTubeImportAndLessonProgressTests(TestCase):
             ).count(),
             1,
         )
+
+        # Re-importing the same playlist should not create duplicate lessons
+        second_resp = self.client.post(
+            "/api/integrations/youtube/import/",
+            {"course_id": self.course.id},
+            format="json",
+        )
+        self.assertEqual(second_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(second_resp.data["imported_count"], 0)
+        self.assertEqual(Lesson.objects.filter(course=self.course).count(), 2)
+
+        # Another user cannot import YouTube lessons into User A's course
+        other = User.objects.create_user(
+            username="yt_other",
+            email="yt_other@example.com",
+            password="StrongPassword123!",
+        )
+        other_client = APIClient()
+        other_client.force_authenticate(user=other)
+        idor_resp = other_client.post(
+            "/api/integrations/youtube/import/",
+            {"course_id": self.course.id},
+            format="json",
+        )
+        self.assertEqual(idor_resp.status_code, status.HTTP_404_NOT_FOUND)

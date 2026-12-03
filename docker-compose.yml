@@ -19,7 +19,18 @@ services:
     networks:
       - protracker-network
 
-  
+  redis:
+    image: redis:7-alpine
+    container_name: protracker-redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - protracker-network
+
   backend:
     build:
       context: ./backend
@@ -31,6 +42,7 @@ services:
     environment:
       DB_HOST: db
       DB_PORT: 5432
+      REDIS_URL: redis://redis:6379/0
     command: python manage.py runserver --noreload 0.0.0.0:8000
     volumes:
       - ./backend:/app
@@ -38,6 +50,8 @@ services:
       - "8000:8000"
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     networks:
       - protracker-network

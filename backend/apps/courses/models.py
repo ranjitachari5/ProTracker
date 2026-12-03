@@ -29,10 +29,11 @@ class Course(models.Model):
         self.update_status()
 
         if self.status == "completed":
+            previous = None
             if self.pk:
                 previous = Course.objects.filter(pk=self.pk).values(
-                "status", "completed_at"
-            ).first()
+                    "status", "completed_at"
+                ).first()
 
             if previous and previous["status"] != "completed":
                 self.completed_at = timezone.now()

@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: protracker
+          POSTGRES_USER: protracker
+          POSTGRES_PASSWORD: protracker_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Run Django checks, migrations, and tests
+        working-directory: backend
+        env:
+          DEBUG: "True"
+          SECRET_KEY: "ci-only-secret-key-at-least-32-characters-long"
+          ALLOWED_HOSTS: "localhost,127.0.0.1"
+          DB_NAME: protracker
+          DB_USER: protracker
+          DB_PASSWORD: protracker_ci_password
+          DB_HOST: 127.0.0.1
+          DB_PORT: "5432"
+          REDIS_URL: "redis://127.0.0.1:6379/0"
+        run: |
+          python manage.py check
+          python manage.py migrate --noinput
+          python manage.py test
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Lint frontend
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Run Vitest unit tests
+        working-directory: frontend
+        run: npm test
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+
+      - name: Run Electron tests
+        working-directory: frontend
+        env:
+          ELECTRON_RUN_AS_NODE: "1"
+        run: ./node_modules/.bin/electron --test electron/__tests__/*.test.cjs

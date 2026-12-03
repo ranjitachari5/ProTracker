@@ -12,4 +12,10 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
   },
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/test/setup.js',
+    globals: true,
+    exclude: ['e2e/**', 'electron/**', 'node_modules/**', 'dist/**'],
+  },
 })

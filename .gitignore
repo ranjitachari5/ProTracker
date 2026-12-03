@@ -38,3 +38,12 @@ Thumbs.db
 client_secret*.json
 backend/.env
 .neon
+
+
+# Test artifacts & coverage
+frontend/test-results/
+playwright-report/
+frontend/playwright-report/
+.coverage
+coverage.xml
+htmlcov/

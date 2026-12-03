@@ -10,3 +10,5 @@ google-auth>=2.35
 requests>=2.32
 dj-database-url>=2.2,<3.0
 whitenoise>=6.8,<7.0
+redis>=5.0
+django-axes>=7.0

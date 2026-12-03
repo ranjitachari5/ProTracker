@@ -1,5 +1,6 @@
 
 import os
+from datetime import timedelta
 from pathlib import Path
 import dj_database_url
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -106,6 +107,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "corsheaders",
     "django_filters",
+    "axes",
 ]
 
 
@@ -123,6 +125,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "axes.middleware.AxesMiddleware",
 ]
 
 # --------------------------------------------------
@@ -288,7 +291,60 @@ REST_FRAMEWORK = {
         "rest_framework.pagination.PageNumberPagination"
     ),
     "PAGE_SIZE": 5,
+    "NUM_PROXIES": int(os.getenv("NUM_PROXIES", "1")),
+    "DEFAULT_THROTTLE_RATES": {
+        "auth_login_ip": os.getenv("THROTTLE_LOGIN_IP", "5/min"),
+        "auth_login_username": os.getenv("THROTTLE_LOGIN_USERNAME", "10/hour"),
+        "auth_register_ip": os.getenv("THROTTLE_REGISTER_IP", "5/hour"),
+        "auth_google_ip": os.getenv("THROTTLE_GOOGLE_IP", "10/min"),
+        "auth_refresh_ip": os.getenv("THROTTLE_REFRESH_IP", "30/min"),
+    },
 }
+
+# --------------------------------------------------
+# Cache (Redis in production, LocMemCache fallback in DEBUG)
+# --------------------------------------------------
+
+REDIS_URL = os.getenv("REDIS_URL", "").strip()
+
+if REDIS_URL:
+    if not (REDIS_URL.startswith("redis://") or REDIS_URL.startswith("rediss://")):
+        raise ValueError("REDIS_URL must start with redis:// or rediss://.")
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": REDIS_URL,
+            "OPTIONS": {
+                "socket_connect_timeout": 2,
+                "socket_timeout": 2,
+            },
+        }
+    }
+else:
+    if not DEBUG:
+        raise ValueError("REDIS_URL must be configured when DEBUG=False.")
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        }
+    }
+
+# --------------------------------------------------
+# Admin brute-force protection (django-axes)
+# --------------------------------------------------
+
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+AXES_ONLY_ADMIN_SITE = True
+AXES_WHITELIST_CALLABLE = "apps.accounts.throttles.is_non_admin_request"
+AXES_FAILURE_LIMIT = int(os.getenv("AXES_FAILURE_LIMIT", "5"))
+AXES_COOLOFF_TIME = timedelta(minutes=int(os.getenv("AXES_COOLOFF_MINUTES", "15")))
+AXES_LOCKOUT_PARAMETERS = ["username", "ip_address"]
+AXES_IPWARE_PROXY_COUNT = int(os.getenv("NUM_PROXIES", "1"))
+AXES_IPWARE_META_PRECEDENCE_ORDER = ["HTTP_X_FORWARDED_FOR", "REMOTE_ADDR"]
 
 # --------------------------------------------------
 # Integrations

@@ -76,7 +76,7 @@ class GoalSerializer(serializers.ModelSerializer):
 
 
     def get_is_completed(self, obj):
-        if obj.goal_type != "course_target":
-            return obj.is_completed
+        if obj.goal_type in ("course_target", "daily_learning"):
+            return self.get_current_value(obj) >= obj.target_value
 
-        return self.get_current_value(obj) >= obj.target_value
+        return obj.is_completed

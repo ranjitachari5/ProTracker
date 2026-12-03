@@ -135,6 +135,23 @@ class InternshipAPITests(TransactionTestCase):
         )
         self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
 
+        # Oversized PDF (> 5 MB)
+        oversized = SimpleUploadedFile(
+            "huge.pdf",
+            b"%PDF-1.4\n" + (b"0" * (5 * 1024 * 1024 + 10)),
+            content_type="application/pdf",
+        )
+        resp = self.client_a.post(
+            "/api/internships/",
+            {
+                "company_name": "Acme",
+                "role": "SWE Intern",
+                "resume": oversized,
+            },
+            format="multipart",
+        )
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+
     def test_internship_and_resume_user_isolation(self):
         create_resp = self.client_a.post(
             "/api/internships/",

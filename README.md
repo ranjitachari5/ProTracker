@@ -247,6 +247,20 @@ Never commit environment files, API keys, OAuth secrets, or private credentials 
 
 ---
 
+## Rate Limiting & Brute-Force Protection
+
+ProTracker uses Redis-backed DRF throttling (`django.core.cache.backends.redis.RedisCache`) across authentication endpoints:
+
+- `POST /api/auth/login/`: `5/min` per IP (`THROTTLE_LOGIN_IP`) and `10/hour` per normalized SHA-256-hashed username (`THROTTLE_LOGIN_USERNAME`).
+- `POST /api/auth/register/`: `5/hour` per IP (`THROTTLE_REGISTER_IP`).
+- `POST /api/auth/google/` and `POST /api/auth/google/desktop/`: `10/min` per IP (`THROTTLE_GOOGLE_IP`).
+- `POST /api/auth/refresh/`: `30/min` per IP (`THROTTLE_REFRESH_IP`).
+- `/admin/login/`: protected by `django-axes` (`AXES_ONLY_ADMIN_SITE = True`, `AXES_FAILURE_LIMIT = 5`).
+
+**Fail-open tradeoff & concurrency note**: If Redis is unreachable, throttle classes log an error and **fail open** (allow the request) rather than returning HTTP 500, prioritizing login availability over strict rate enforcement during cache outages. Additionally, DRF's built-in cache throttles perform non-atomic read-modify-write operations, so limits are approximate under high concurrency across multiple Gunicorn workers.
+
+---
+
 ## Future Improvements
 
 - Automatic desktop application updates.

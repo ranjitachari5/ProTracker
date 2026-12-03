@@ -23,11 +23,19 @@ from .serializers import (
     RegisterSerializer,
     UserSerializer,
 )
+from .throttles import (
+    GoogleAuthIPThrottle,
+    LoginIPThrottle,
+    LoginUsernameThrottle,
+    RefreshIPThrottle,
+    RegisterIPThrottle,
+)
 
 
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
     permission_classes = [AllowAny]
+    throttle_classes = [RegisterIPThrottle]
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -45,10 +53,12 @@ class RegisterView(generics.CreateAPIView):
 
 class LoginView(TokenObtainPairView):
     permission_classes = [AllowAny]
+    throttle_classes = [LoginIPThrottle, LoginUsernameThrottle]
 
 
 class RefreshView(TokenRefreshView):
     permission_classes = [AllowAny]
+    throttle_classes = [RefreshIPThrottle]
 
 
 class CurrentUserView(generics.RetrieveAPIView):
@@ -61,6 +71,7 @@ class CurrentUserView(generics.RetrieveAPIView):
 
 class GoogleLoginView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [GoogleAuthIPThrottle]
 
     def post(self, request):
         serializer = GoogleAuthSerializer(data=request.data)
@@ -91,6 +102,7 @@ class GoogleLoginView(APIView):
 
 class GoogleDesktopLoginView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [GoogleAuthIPThrottle]
 
     def post(self, request):
         serializer = GoogleDesktopAuthSerializer(data=request.data)

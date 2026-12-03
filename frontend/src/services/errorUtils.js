@@ -1,6 +1,13 @@
 export function parseApiError(err, fallback = 'An unexpected error occurred.') {
+  const status = err?.response?.status
   const data = err?.response?.data
   if (!data) {
+    if (status === 429) {
+      return {
+        message: 'Too many requests. Please wait a moment and try again.',
+        fieldErrors: {},
+      }
+    }
     return { message: err?.message || fallback, fieldErrors: {} }
   }
 
