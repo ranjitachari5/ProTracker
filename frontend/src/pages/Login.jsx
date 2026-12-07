@@ -6,6 +6,7 @@ import { ErrorAlert, FieldError } from '../components/Alert'
 import Button from '../components/ui/Button'
 import ThemeToggle from '../components/ThemeToggle'
 import GoogleLoginButton from '../components/auth/GoogleLoginButton'
+import InstallDesktopButton from '../components/InstallDesktopButton'
 
 const animations = `
   @keyframes ghost-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
@@ -274,6 +275,9 @@ function Login() {
                 Create one
               </Link>
             </p>
+            <div className="mt-4 text-center">
+              <InstallDesktopButton variant="link" />
+            </div>
           </div>
         </div>
       </div>

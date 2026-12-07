@@ -6,6 +6,7 @@ import { ErrorAlert, FieldError } from '../components/Alert'
 import Button from '../components/ui/Button'
 import ThemeToggle from '../components/ThemeToggle'
 import GoogleLoginButton from '../components/auth/GoogleLoginButton'
+import InstallDesktopButton from '../components/InstallDesktopButton'
 
 function Register() {
   const navigate = useNavigate()
@@ -221,6 +222,9 @@ function Register() {
             Sign in
           </Link>
         </p>
+        <div className="mt-4 text-center">
+          <InstallDesktopButton variant="link" />
+        </div>
       </div>
     </div>
   )

@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { isDesktop } from '../services/desktopUtils'
 import ThemeToggle from '../components/ThemeToggle'
+import InstallDesktopButton from '../components/InstallDesktopButton'
 
 const navItems = [
   { to: '/dashboard', label: 'Overview' },
@@ -132,6 +133,7 @@ function AppLayout() {
                 {user.username}
               </span>
             )}
+            <InstallDesktopButton />
             <ThemeToggle />
             <button
               type="button"
@@ -170,19 +172,22 @@ function AppLayout() {
                 </NavLink>
               ))}
             </nav>
-            <div className="mt-3 flex items-center justify-between border-t border-neutral-200 pt-3 dark:border-neutral-800">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-800">
               {user && (
                 <span className="text-sm text-neutral-500 dark:text-neutral-400">
                   {user.username}
                 </span>
               )}
-              <button
-                type="button"
-                onClick={handleLogout}
-                className={logoutButtonClass}
-              >
-                Logout
-              </button>
+              <div className="flex items-center gap-2">
+                <InstallDesktopButton />
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className={logoutButtonClass}
+                >
+                  Logout
+                </button>
+              </div>
             </div>
           </div>
         )}
