@@ -1,7 +1,7 @@
 {
   "name": "frontend",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -50,13 +50,27 @@
   "build": {
     "appId": "com.ranjit.protracker",
     "productName": "ProTracker",
+    "compression": "maximum",
+    "electronLanguages": [
+      "en-US"
+    ],
     "directories": {
       "output": "release"
     },
     "files": [
       "dist/**/*",
       "electron/**/*",
-      "build/icon.png"
+      "!electron/__tests__/**",
+      "build/icon.png",
+      "!node_modules/@tailwindcss/**",
+      "!node_modules/tailwindcss/**",
+      "!node_modules/lightningcss*/**",
+      "!node_modules/lucide-react/**",
+      "!node_modules/react*/**",
+      "!node_modules/axios/**",
+      "!node_modules/better-sqlite3/deps/**",
+      "!node_modules/better-sqlite3/src/**",
+      "!node_modules/**/*.{map,md,ts,d.ts}"
     ],
     "win": {
       "icon": "build/icon.ico",

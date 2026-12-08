@@ -313,7 +313,7 @@ function CourseDetail() {
   }
 
   const inputClass =
-    'w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 placeholder-neutral-400 transition-colors focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10'
+    'w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 px-3 py-2 text-sm text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 transition-colors focus:border-neutral-900 dark:focus:border-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 dark:focus:ring-neutral-100/20'
 
   if (loading) {
     return (
@@ -331,7 +331,7 @@ function CourseDetail() {
         <ErrorAlert message={error} />
         <Link
           to="/courses"
-          className="inline-flex h-9 items-center rounded-md border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-900 hover:bg-neutral-50"
+          className="inline-flex h-9 items-center rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 px-4 text-sm font-medium text-neutral-900 dark:text-neutral-100 hover:bg-neutral-50 dark:hover:bg-neutral-900"
         >
           Back to Courses
         </Link>
@@ -343,16 +343,16 @@ function CourseDetail() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-neutral-200 pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 pb-4">
         <div className="space-y-1.5">
           <Link
             to="/courses"
-            className="text-xs font-medium text-neutral-500 hover:text-neutral-900"
+            className="text-xs font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
           >
             &larr; Back to Courses
           </Link>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-semibold tracking-tight text-neutral-900 sm:text-2xl">
+            <h1 className="text-xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100 sm:text-2xl">
               {course.title}
             </h1>
             <Badge>{course.platform}</Badge>
@@ -397,7 +397,7 @@ function CourseDetail() {
             <form onSubmit={handleSaveEdit} className="space-y-4" noValidate>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="detail-title" className="mb-1.5 block text-sm font-medium text-neutral-900">
+                  <label htmlFor="detail-title" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
                     Title
                   </label>
                   <input
@@ -412,7 +412,7 @@ function CourseDetail() {
                 </div>
 
                 <div>
-                  <label htmlFor="detail-platform" className="mb-1.5 block text-sm font-medium text-neutral-900">
+                  <label htmlFor="detail-platform" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
                     Platform
                   </label>
                   <select
@@ -431,7 +431,7 @@ function CourseDetail() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="detail-url" className="mb-1.5 block text-sm font-medium text-neutral-900">
+                  <label htmlFor="detail-url" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
                     Course URL
                   </label>
                   <input
@@ -445,7 +445,7 @@ function CourseDetail() {
                 </div>
 
                 <div>
-                  <label htmlFor="detail-progress" className="mb-1.5 block text-sm font-medium text-neutral-900">
+                  <label htmlFor="detail-progress" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
                     Progress (%)
                   </label>
                   <input
@@ -462,7 +462,7 @@ function CourseDetail() {
               </div>
 
               <div>
-                <label htmlFor="detail-description" className="mb-1.5 block text-sm font-medium text-neutral-900">
+                <label htmlFor="detail-description" className="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100">
                   Description
                 </label>
                 <textarea
@@ -493,7 +493,7 @@ function CourseDetail() {
 
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <span className="font-medium text-neutral-900">
+                <span className="font-medium text-neutral-900 dark:text-neutral-100">
                   Course Progress
                   {course.total_duration_seconds > 0 && (
                     <span className="ml-2 text-xs font-normal text-neutral-500">
@@ -501,32 +501,32 @@ function CourseDetail() {
                     </span>
                   )}
                 </span>
-                <span className="font-semibold text-neutral-900">{course.progress}%</span>
+                <span className="font-semibold text-neutral-900 dark:text-neutral-100">{course.progress}%</span>
               </div>
               <ProgressBar value={course.progress} label="Course progress" heightClass="h-2" />
             </div>
 
-            <div className="grid grid-cols-1 gap-4 border-t border-neutral-200 pt-4 text-sm sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 border-t border-neutral-200 dark:border-neutral-800 pt-4 text-sm sm:grid-cols-3">
               <div>
                 <p className="text-xs font-medium text-neutral-500">Course URL</p>
                 <a
                   href={course.course_url}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-1 block truncate text-neutral-900 underline underline-offset-4 hover:text-neutral-700"
+                  className="mt-1 block truncate text-neutral-900 dark:text-neutral-100 underline underline-offset-4 hover:text-neutral-700 dark:hover:text-neutral-300"
                 >
                   {course.course_url}
                 </a>
               </div>
               <div>
                 <p className="text-xs font-medium text-neutral-500">Created</p>
-                <p className="mt-1 text-neutral-900">
+                <p className="mt-1 text-neutral-900 dark:text-neutral-100">
                   {new Date(course.created_at).toLocaleDateString()}
                 </p>
               </div>
               <div>
                 <p className="text-xs font-medium text-neutral-500">Completed</p>
-                <p className="mt-1 text-neutral-900">
+                <p className="mt-1 text-neutral-900 dark:text-neutral-100">
                   {course.completed_at
                     ? new Date(course.completed_at).toLocaleDateString()
                     : '—'}
@@ -537,13 +537,13 @@ function CourseDetail() {
             {lessons.length === 0 ? (
               <form
                 onSubmit={handlePatchProgress}
-                className="border-t border-neutral-200 pt-5"
+                className="border-t border-neutral-200 dark:border-neutral-800 pt-5"
               >
                 <div className="flex flex-wrap items-end justify-between gap-4">
                   <div className="min-w-[200px] flex-1">
                     <label
                       htmlFor="quick-progress"
-                      className="mb-2 block text-sm font-medium text-neutral-900"
+                      className="mb-2 block text-sm font-medium text-neutral-900 dark:text-neutral-100"
                     >
                       Adjust Progress ({quickProgress}%)
                     </label>
@@ -554,7 +554,7 @@ function CourseDetail() {
                       max={100}
                       value={quickProgress}
                       onChange={(e) => setQuickProgress(e.target.value)}
-                      className="w-full accent-neutral-900"
+                      className="w-full accent-neutral-900 dark:accent-neutral-100"
                     />
                   </div>
 
@@ -564,7 +564,7 @@ function CourseDetail() {
                 </div>
               </form>
             ) : (
-              <p className="border-t border-neutral-200 pt-4 text-xs text-neutral-500">
+              <p className="border-t border-neutral-200 dark:border-neutral-800 pt-4 text-xs text-neutral-500">
                 {course.total_duration_seconds > 0
                   ? `Progress is weighted by video duration (${formatDuration(course.watched_duration_seconds)} / ${formatDuration(course.total_duration_seconds)} watched across ${completedLessonsCount}/${lessons.length} lessons).`
                   : `Progress is auto-calculated from completed lessons (${completedLessonsCount} / ${lessons.length}).`}
@@ -605,7 +605,7 @@ function CourseDetail() {
           <ErrorAlert message={lessonError} />
 
           {importMessage && (
-            <p className="rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs text-neutral-900">
+            <p className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 px-3 py-2 text-xs text-neutral-900 dark:text-neutral-100">
               {importMessage}
             </p>
           )}
@@ -635,7 +635,7 @@ function CourseDetail() {
                 : ''}
             </p>
           ) : (
-            <ul className="divide-y divide-neutral-200">
+            <ul className="divide-y divide-neutral-200 dark:divide-neutral-800">
               {lessons.map((lesson) => (
                 <li key={lesson.id} className="flex items-center justify-between gap-3 py-3">
                   <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
@@ -644,12 +644,12 @@ function CourseDetail() {
                       checked={lesson.is_completed}
                       disabled={busyLessonId === lesson.id}
                       onChange={() => handleToggleLesson(lesson)}
-                      className="h-4 w-4 rounded border-neutral-300 accent-neutral-900 focus:ring-2 focus:ring-neutral-900"
+                      className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-700 accent-neutral-900 dark:accent-neutral-100 focus:ring-2 focus:ring-neutral-900 dark:focus:ring-neutral-100"
                     />
                     <span
                       className={`truncate text-sm ${lesson.is_completed
-                        ? 'text-neutral-400 line-through'
-                        : 'text-neutral-900'
+                        ? 'text-neutral-400 dark:text-neutral-500 line-through'
+                        : 'text-neutral-900 dark:text-neutral-100'
                         }`}
                     >
                       {lesson.title}
@@ -687,7 +687,7 @@ function CourseDetail() {
             action={
               <Link
                 to="/sessions"
-                className="text-xs font-medium text-neutral-500 hover:text-neutral-900"
+                className="text-xs font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
               >
                 All sessions
               </Link>
@@ -699,11 +699,11 @@ function CourseDetail() {
                 No recent sessions logged for this course yet.
               </p>
             ) : (
-              <ul className="divide-y divide-neutral-200">
+              <ul className="divide-y divide-neutral-200 dark:divide-neutral-800">
                 {relatedSessions.map((session) => (
                   <li key={session.id} className="flex items-start justify-between gap-3 py-3 text-sm">
                     <div className="min-w-0">
-                      <p className="font-medium text-neutral-900">
+                      <p className="font-medium text-neutral-900 dark:text-neutral-100">
                         {session.duration_minutes} minutes
                       </p>
                       {session.notes && (
@@ -731,13 +731,13 @@ function CourseDetail() {
               </p>
             ) : (
               <>
-                <ul className="divide-y divide-neutral-200">
+                <ul className="divide-y divide-neutral-200 dark:divide-neutral-800">
                   {history.map((item) => (
                     <li key={item.id} className="flex items-center justify-between py-3 text-sm">
                       <span className="text-neutral-500">
                         {new Date(item.recorded_at).toLocaleString()}
                       </span>
-                      <span className="font-semibold text-neutral-900">{item.progress}%</span>
+                      <span className="font-semibold text-neutral-900 dark:text-neutral-100">{item.progress}%</span>
                     </li>
                   ))}
                 </ul>
