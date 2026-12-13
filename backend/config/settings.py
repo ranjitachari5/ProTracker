@@ -301,6 +301,16 @@ REST_FRAMEWORK = {
     },
 }
 
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(
+        minutes=int(os.getenv("JWT_ACCESS_MINUTES", "15"))
+    ),
+    "REFRESH_TOKEN_LIFETIME": timedelta(
+        days=int(os.getenv("JWT_REFRESH_DAYS", "30"))
+    ),
+    "ROTATE_REFRESH_TOKENS": False,
+}
+
 # --------------------------------------------------
 # Cache (Redis in production, LocMemCache fallback in DEBUG)
 # --------------------------------------------------
@@ -328,6 +338,9 @@ else:
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
         }
     }
+
+USE_CACHE = os.getenv("USE_CACHE", "1") == "1"
+DASHBOARD_CACHE_TTL = int(os.getenv("DASHBOARD_CACHE_TTL", "120"))
 
 # --------------------------------------------------
 # Admin brute-force protection (django-axes)

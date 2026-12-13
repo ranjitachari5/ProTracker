@@ -11,11 +11,23 @@ from apps.internships.models import Internship
 from apps.progress.models import Progress
 from apps.projects.models import Project
 
+from .cache import (
+    analytics_cache_key,
+    get_cached_payload,
+    set_cached_payload,
+    stats_cache_key,
+)
+
 
 class DashboardStatsView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        key = stats_cache_key(request.user.id)
+        cached = get_cached_payload(key)
+        if cached is not None:
+            return Response(cached)
+
         stats = Course.objects.filter(
             user=request.user
         ).aggregate(
@@ -61,6 +73,7 @@ class DashboardStatsView(APIView):
         stats["projects"] = project_stats
         stats["internships"] = internship_stats
 
+        set_cached_payload(key, stats)
         return Response(stats)
 
 
@@ -68,6 +81,11 @@ class CourseAnalyticsView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        key = analytics_cache_key(request.user.id)
+        cached = get_cached_payload(key)
+        if cached is not None:
+            return Response(cached)
+
         courses = Course.objects.filter(user=request.user)
 
         # Course distribution
@@ -136,11 +154,13 @@ class CourseAnalyticsView(APIView):
             .order_by("-updated_at")[:5]
         )
 
-        return Response({
+        payload = {
             "distribution": distribution,
             "course_progress": course_progress,
             "history": history,
             "overall_progress": round(overall_progress),
             "recent_projects": recent_projects,
             "recent_internships": recent_internships,
-        })
+        }
+        set_cached_payload(key, payload)
+        return Response(payload)
